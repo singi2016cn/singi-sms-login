@@ -16,6 +16,23 @@ RSpec.describe SingiSmsLogin::CodesController do
     RateLimiter.clear_all_global!
   end
 
+  describe "GET /singi-sms-login" do
+    it "serves the Ember application shell when enabled" do
+      get "/singi-sms-login"
+
+      expect(response.status).to eq(200)
+      expect(response.body).to include("data-discourse-setup")
+    end
+
+    it "returns not found when the plugin is disabled" do
+      SiteSetting.singi_sms_login_enabled = false
+
+      get "/singi-sms-login"
+
+      expect(response.status).to eq(404)
+    end
+  end
+
   describe "POST /singi-sms-login-api/code" do
     it "stores a hashed code and sends it" do
       post "/singi-sms-login-api/code", params: { country_code: "86", phone: "13800138000" }
