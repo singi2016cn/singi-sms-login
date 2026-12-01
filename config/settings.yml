@@ -2,3 +2,94 @@ singi_sms_login:
   singi_sms_login_enabled:
     default: false
     client: true
+    validator: "AuthProviderCredentialsValidator"
+    area: "singi_sms_login"
+
+  singi_sms_login_button_title:
+    default: "Sign in with phone"
+    client: true
+    area: "singi_sms_login"
+
+  singi_sms_login_provider:
+    default: "aliyun"
+    type: enum
+    choices:
+      - aliyun
+      - tencent
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_aliyun_access_key:
+    default: ""
+    secret: true
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_aliyun_access_secret:
+    default: ""
+    secret: true
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_aliyun_sign_name:
+    default: ""
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_aliyun_template_code:
+    default: ""
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_tencent_sdk_app_id:
+    default: ""
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_tencent_secret_id:
+    default: ""
+    secret: true
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_tencent_secret_key:
+    default: ""
+    secret: true
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_tencent_sign_name:
+    default: ""
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_tencent_template_id:
+    default: ""
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_code_ttl_minutes:
+    default: 5
+    min: 1
+    max: 30
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_resend_seconds:
+    default: 60
+    min: 10
+    max: 600
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_max_attempts:
+    default: 5
+    min: 1
+    max: 20
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_allow_connect_existing_user:
+    default: false
+    client: false
+    area: "singi_sms_login"

@@ -1,0 +1,149 @@
+<% content_for :title do %><%= I18n.t("singi_sms_login.sign_in.title") %><% end %>
+
+<div class="singi-sms-login" id="singi-sms-login-form"
+  data-invalid-phone="<%= I18n.t("singi_sms_login.sign_in.errors.invalid_phone") %>"
+  data-invalid-code="<%= I18n.t("singi_sms_login.sign_in.errors.invalid_code") %>"
+  data-generic-error="<%= I18n.t("singi_sms_login.sign_in.errors.generic") %>"
+  data-resend-label="<%= I18n.t("singi_sms_login.sign_in.resend_in") %>"
+  data-send-label="<%= I18n.t("singi_sms_login.sign_in.send_code") %>"
+  data-resend-seconds="<%= @resend_seconds %>">
+  <h1><%= I18n.t("singi_sms_login.sign_in.title") %></h1>
+  <p><%= I18n.t("singi_sms_login.sign_in.description") %></p>
+
+  <div class="singi-sms-login-message" id="singi-sms-login-message" role="status" aria-live="polite"></div>
+
+  <form id="singi-sms-login-verify-form">
+    <div class="singi-sms-login-field">
+      <label for="singi-sms-login-country"><%= I18n.t("singi_sms_login.sign_in.country_code") %></label>
+      <select id="singi-sms-login-country" class="form-control">
+        <% @countries.each do |code, config| %>
+          <option value="<%= code %>" <%= "selected" if code == @default_country_code %>>
+            <%= config[:name] %> (+<%= code %>)
+          </option>
+        <% end %>
+      </select>
+    </div>
+
+    <div class="singi-sms-login-field">
+      <label for="singi-sms-login-phone"><%= I18n.t("singi_sms_login.sign_in.phone_number") %></label>
+      <input id="singi-sms-login-phone" class="form-control" type="tel" inputmode="numeric" autocomplete="tel-national" required>
+    </div>
+
+    <div class="singi-sms-login-field">
+      <label for="singi-sms-login-code"><%= I18n.t("singi_sms_login.sign_in.verification_code") %></label>
+      <input id="singi-sms-login-code" class="form-control" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+    </div>
+
+    <div class="singi-sms-login-actions">
+      <button id="singi-sms-login-send" class="btn btn-default" type="button">
+        <%= I18n.t("singi_sms_login.sign_in.send_code") %>
+      </button>
+      <button id="singi-sms-login-submit" class="btn btn-primary" type="submit">
+        <%= I18n.t("singi_sms_login.sign_in.submit") %>
+      </button>
+    </div>
+  </form>
+</div>
+
+<script nonce="<%= csp_nonce_placeholder %>">
+  (function () {
+    const root = document.getElementById("singi-sms-login-form");
+    if (!root) return;
+
+    const form = document.getElementById("singi-sms-login-verify-form");
+    const country = document.getElementById("singi-sms-login-country");
+    const phone = document.getElementById("singi-sms-login-phone");
+    const code = document.getElementById("singi-sms-login-code");
+    const send = document.getElementById("singi-sms-login-send");
+    const submit = document.getElementById("singi-sms-login-submit");
+    const message = document.getElementById("singi-sms-login-message");
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+    const resendSeconds = parseInt(root.dataset.resendSeconds, 10) || 60;
+
+    let seconds = 0;
+    let timer = null;
+
+    const labels = {
+      resend: root.dataset.resendLabel,
+      send: root.dataset.sendLabel,
+      invalidPhone: root.dataset.invalidPhone,
+      invalidCode: root.dataset.invalidCode,
+      generic: root.dataset.genericError,
+    };
+
+    function showError(payload) {
+      const wait = payload?.extras?.wait_seconds;
+      if (wait) {
+        message.textContent = labels.resend.replace("%{seconds}", wait);
+        return;
+      }
+      const errors = payload?.errors || [];
+      message.textContent = errors.length ? errors[0] : labels.generic;
+    }
+
+    async function post(url, body) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrf || "",
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw data;
+      }
+      return data;
+    }
+
+    function phonePayload() {
+      return {
+        country_code: country.value,
+        phone: phone.value,
+      };
+    }
+
+    function startCountdown() {
+      seconds = resendSeconds;
+      send.disabled = true;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        send.textContent = labels.resend.replace("%{seconds}", seconds);
+        if (seconds <= 0) {
+          clearInterval(timer);
+          send.disabled = false;
+          send.textContent = labels.send;
+          return;
+        }
+        seconds -= 1;
+      }, 1000);
+    }
+
+    send.addEventListener("click", async () => {
+      message.textContent = "";
+      try {
+        await post("/singi-sms-login/code", phonePayload());
+        startCountdown();
+      } catch (error) {
+        showError(error);
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      submit.disabled = true;
+      try {
+        const result = await post(
+          "/singi-sms-login/verify",
+          Object.assign(phonePayload(), { code: code.value })
+        );
+        window.location = result.redirect;
+      } catch (error) {
+        showError(error);
+        submit.disabled = false;
+      }
+    });
+  })();
+</script>

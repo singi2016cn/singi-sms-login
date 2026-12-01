@@ -1,1 +1,46 @@
 en:
+  site_settings:
+    singi_sms_login_enabled: "Enable phone number login as an additional authentication provider."
+    singi_sms_login_button_title: "The label shown on the login button."
+    singi_sms_login_provider: "The SMS provider used to deliver verification codes."
+    singi_sms_login_aliyun_access_key: "Aliyun AccessKey ID. Only used when {{setting:singi_sms_login_provider}} is aliyun."
+    singi_sms_login_aliyun_access_secret: "Aliyun AccessKey secret. Only used when {{setting:singi_sms_login_provider}} is aliyun."
+    singi_sms_login_aliyun_sign_name: "Aliyun SMS signature. Only used when {{setting:singi_sms_login_provider}} is aliyun."
+    singi_sms_login_aliyun_template_code: "Aliyun SMS template code. Only used when {{setting:singi_sms_login_provider}} is aliyun."
+    singi_sms_login_tencent_sdk_app_id: "Tencent Cloud SMS SDK AppId. Only used when {{setting:singi_sms_login_provider}} is tencent."
+    singi_sms_login_tencent_secret_id: "Tencent Cloud SecretId. Only used when {{setting:singi_sms_login_provider}} is tencent."
+    singi_sms_login_tencent_secret_key: "Tencent Cloud SecretKey. Only used when {{setting:singi_sms_login_provider}} is tencent."
+    singi_sms_login_tencent_sign_name: "Tencent Cloud SMS signature. Only used when {{setting:singi_sms_login_provider}} is tencent."
+    singi_sms_login_tencent_template_id: "Tencent Cloud SMS template ID. Only used when {{setting:singi_sms_login_provider}} is tencent."
+    singi_sms_login_code_ttl_minutes: "How long a verification code remains valid."
+    singi_sms_login_resend_seconds: "How long a user must wait before requesting another code."
+    singi_sms_login_max_attempts: "Maximum failed verification attempts before a code is discarded."
+    singi_sms_login_allow_connect_existing_user: "Allow logged-in users to connect a phone number to their existing account. Keep this disabled to prevent account takeover."
+
+  singi_sms_login:
+    sign_in:
+      title: "Sign in with phone"
+      description: "Enter your phone number. We will send you a verification code."
+      country_code: "Country code"
+      phone_number: "Phone number"
+      verification_code: "Verification code"
+      send_code: "Send code"
+      submitting: "Submitting"
+      resend_in: "Resend in %{seconds}s"
+      submit: "Sign in or sign up"
+      errors:
+        invalid_phone: "Enter a valid phone number."
+        rate_limited: "Too many requests. Try again in %{seconds} seconds."
+        invalid_code: "The verification code is incorrect or expired."
+        generic: "Something went wrong. Please try again."
+    errors:
+      provider_not_configured: "Phone login is not configured on this site."
+      proof_invalid: "The phone verification session is invalid or expired."
+
+  js:
+    singi_sms_login:
+      errors:
+        invalid_phone: "Enter a valid phone number."
+        rate_limited: "Too many requests. Try again in %{seconds} seconds."
+        invalid_code: "The verification code is incorrect or expired."
+        generic: "Something went wrong. Please try again."

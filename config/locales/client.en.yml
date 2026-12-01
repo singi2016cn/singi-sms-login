@@ -3,7 +3,20 @@ en:
     admin:
       site_settings:
         categories:
-          singi_sms_login: "Singi Sms Login"
+          singi_sms_login: "Phone Login"
+
   js:
     singi_sms_login:
-      placeholder: placeholder
+      placeholder: "Verification code"
+      send_code: "Send code"
+      resend_in: "Resend in %{seconds}s"
+      errors:
+        invalid_phone: "Enter a valid phone number."
+        rate_limited: "Too many requests. Try again in %{seconds} seconds."
+        invalid_code: "The verification code is incorrect or expired."
+        generic: "Something went wrong. Please try again."
+
+  login:
+    singi_sms_login:
+      title: "Phone"
+      sr_title: "Sign in with phone"

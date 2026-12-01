@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
 # name: singi-sms-login
-# about: TODO
-# meta_topic_id: TODO
+# about: Phone number and SMS verification code login for Discourse
 # version: 0.0.1
-# authors: Discourse
-# url: TODO
-# required_version: 2.7.0
+# authors: singi
+# url: https://github.com/singi/singi-sms-login
+# required_version: 3.5.0
 
 enabled_site_setting :singi_sms_login_enabled
 
@@ -15,7 +14,14 @@ module ::SingiSmsLogin
 end
 
 require_relative "lib/singi_sms_login/engine"
+require_relative "lib/singi_sms_login/authenticator"
 
-after_initialize do
-  # Code which should run after Rails has finished booting
-end
+register_site_setting_area("singi_sms_login")
+register_admin_config_login_route("singi_sms_login")
+
+auth_provider(
+  authenticator: SingiSmsLogin::Authenticator.new,
+  custom_url: "/singi-sms-login",
+  icon: "mobile-screen-button",
+  title_setting: "singi_sms_login_button_title",
+)
