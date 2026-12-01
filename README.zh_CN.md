@@ -1,0 +1,138 @@
+# singi-sms-login
+
+Discourse 手机号 + 短信验证码登录插件。
+
+版本：`1.0.0`  
+要求 Discourse：`3.5.0+`  
+仓库：<https://github.com/singi2016cn/singi-sms-login>  
+社区主题：<https://meta.discourse.org/t/418719>
+
+本插件为 Discourse 增加一个普通的认证提供方，允许用户使用手机号和短信验证码注册、登录。它是一个可选的补充登录方式，不会替换 Discourse 内置的邮箱/密码登录。
+
+[English README](README.md)
+
+## 功能特性
+
+- 手机号 + 短信验证码注册和登录。
+- 与 GitHub、Google 等一样的普通登录按钮。
+- 支持 `+86`、`+852`、`+853` 号码，并预留其他国家/地区扩展能力。
+- 支持阿里云短信和腾讯云短信。
+- 使用保留的 `.invalid` 顶级域生成虚拟邮箱，Discourse 不会向这些地址投递邮件。
+- 用户可在账号设置中自行绑定并验证真实邮箱。
+- Discourse 原有门禁继续生效：邀请制、用户审批、二步验证、IP 封禁、DiscourseConnect。
+- 验证码使用 HMAC 哈希存储，单次消费，带尝试次数限制和限流。
+- 不修改 Discourse core 代码。
+
+## 安装
+
+标准 Discourse Docker 安装方式：
+
+```bash
+cd /var/discourse
+./launcher enter app
+cd plugins
+git clone https://github.com/singi2016cn/singi-sms-login.git singi-sms-login
+exit
+./launcher rebuild app
+```
+
+然后进入 **后台 → 设置 → 登录**，启用 `singi_sms_login_enabled`，并配置其中一种短信服务商。
+
+## 登录流程
+
+1. 用户在登录页或注册页点击手机号登录按钮。
+2. 输入手机号并获取验证码。
+3. 输入短信验证码。
+4. 插件验证验证码，并把已验证的身份交给 Discourse 标准的 OmniAuth 回调。
+5. Discourse 直接登录用户，或引导新用户完成正常的账号补全流程。
+
+登录按钮遵循 Discourse 默认的 provider 行为：
+
+- 本地登录开启时，手机号按钮与邮箱/密码表单并存。
+- 本地登录关闭后，外部登录方式成为主要入口。
+- 本地登录关闭且只剩一个外部登录方式时，Discourse 会自动跳转到该登录方式。
+
+## 虚拟邮箱
+
+Discourse 要求每个账号都有邮箱地址。本插件会根据规范化后的手机号生成邮箱：
+
+```text
++8613800138000 -> 8613800138000@sms.invalid
++85291234567   -> 85291234567@sms.invalid
++85366123456   -> 85366123456@sms.invalid
+```
+
+`.invalid` 是保留顶级域，Discourse 不会向它投递邮件。用户之后可以在账号设置中添加并验证真实邮箱。
+
+如果站点设置了 `allowed_email_domains`，请把 `sms.invalid` 加入白名单。
+
+## 设置项
+
+所有设置都位于 **后台 → 设置 → 登录 → Phone Login**。
+
+| 设置项 | 说明 |
+| --- | --- |
+| `singi_sms_login_enabled` | 启用插件和登录按钮。 |
+| `singi_sms_login_button_title` | 登录按钮标题。 |
+| `singi_sms_login_provider` | 短信服务商：`aliyun` 或 `tencent`。 |
+| `singi_sms_login_aliyun_access_key` | 阿里云 AccessKey ID。 |
+| `singi_sms_login_aliyun_access_secret` | 阿里云 AccessKey Secret。 |
+| `singi_sms_login_aliyun_sign_name` | 阿里云短信签名。 |
+| `singi_sms_login_aliyun_template_code` | 阿里云短信模板 CODE。 |
+| `singi_sms_login_tencent_sdk_app_id` | 腾讯云短信 SDK AppId。 |
+| `singi_sms_login_tencent_secret_id` | 腾讯云 SecretId。 |
+| `singi_sms_login_tencent_secret_key` | 腾讯云 SecretKey。 |
+| `singi_sms_login_tencent_sign_name` | 腾讯云短信签名。 |
+| `singi_sms_login_tencent_template_id` | 腾讯云短信模板 ID。 |
+| `singi_sms_login_code_ttl_minutes` | 验证码有效期，单位分钟。默认 `5`。 |
+| `singi_sms_login_resend_seconds` | 重新发送冷却时间，单位秒。默认 `60`。 |
+| `singi_sms_login_max_attempts` | 验证码作废前的错误尝试次数。默认 `5`。 |
+| `singi_sms_login_allow_connect_existing_user` | 是否允许已登录用户把手机号绑定到现有账号。为防止账号接管，建议保持关闭。 |
+
+API 密钥均标记为 secret，不会下发到浏览器。
+
+## 使用注意事项
+
+- 请使用短信服务商审核通过的签名和模板。
+- 验证码只存储 HMAC 哈希，不存储明文。
+- 验证码在 `singi_sms_login_code_ttl_minutes` 分钟后过期。
+- 验证码验证成功后会被单次消费。
+- 限流按手机号、IP 和全站三级执行，防止滥用和短信费用损失。
+- 默认情况下，用户不能仅凭输入手机号接管已有账号。
+- 如果站点启用了 `allowed_email_domains`，请加入 `sms.invalid`。
+- 关闭插件后，登录按钮和插件路由会失效；已有的关联账号数据会保留。
+
+## 限制
+
+- 虚拟 `.invalid` 邮箱无法接收邮件。用户添加真实邮箱前，无法通过邮件找回密码。
+- 手机号可能被运营商回收。如果担心账号接管，建议要求用户绑定真实邮箱，或保留其他登录方式。
+- 本插件不提供法律意义上的实名认证。当地法规可能要求额外校验。
+- 当前版本只支持阿里云和腾讯云。服务商层已抽象，后续可扩展更多服务商。
+
+## 开发
+
+在 Discourse core 根目录执行：
+
+```bash
+bin/rspec plugins/singi-sms-login/spec --tag '~type:system'
+bin/lint --fix plugins/singi-sms-login
+```
+
+骨架自带的系统测试需要 Playwright 浏览器：
+
+```bash
+pnpm playwright-install
+bin/rspec plugins/singi-sms-login/spec/system
+```
+
+实施计划、测试说明和社区发布帖草稿位于 `.agent/docs/`：
+
+```text
+.agent/docs/plans/sms-login-plugin.md
+.agent/docs/tests/sms-login-plugin.md
+.agent/docs/topics/sms-login-plugin.md
+```
+
+## 发布流程
+
+版本遵循 Semantic Versioning 2.0.0（`MAJOR.MINOR.PATCH`）。每个新功能在 `feature-vX.Y.Z` 分支开发，通过测试和 lint 后合并到 `main`。
