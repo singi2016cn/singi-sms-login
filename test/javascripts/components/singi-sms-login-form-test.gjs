@@ -6,16 +6,21 @@ import SingiSmsLoginForm from "discourse/plugins/singi-sms-login/discourse/compo
 module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
   setupRenderingTest(hooks);
 
-  test("renders the two-row phone and code form", async function (assert) {
+  test("renders the phone and verification code form", async function (assert) {
     await render(<template><SingiSmsLoginForm /></template>);
 
     assert
-      .dom(".singi-sms-login-form__row")
-      .exists({ count: 2 }, "two rows are rendered");
-    assert.dom("select").hasValue("86", "China is the default country code");
-    assert.dom("input[type='tel']").exists("phone input is rendered");
+      .dom(".singi-sms-login-form__title")
+      .hasText("Sign in with phone", "page heading is rendered");
     assert
-      .dom("input[type='text']")
+      .dom(".singi-sms-login-form__phone")
+      .exists("country code and phone number share one group");
+    assert
+      .dom("select[name='countryCode']")
+      .hasValue("86", "China is the default country code");
+    assert.dom("input[name='phone']").exists("phone input is rendered");
+    assert
+      .dom("input[name='code']")
       .exists("verification code input is rendered");
     assert
       .dom(".singi-sms-login-form__send")

@@ -15,6 +15,7 @@ en:
         verification_code: "Verification code"
         send_code: "Send code"
         resend_in: "Resend in %{seconds}s"
+        code_sent: "Verification code sent."
         submit: "Sign in or sign up"
       errors:
         invalid_phone: "Enter a valid phone number."

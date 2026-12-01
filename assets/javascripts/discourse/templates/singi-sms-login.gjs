@@ -5,6 +5,7 @@ import hideApplicationSidebar from "discourse/helpers/hide-application-sidebar";
 import SingiSmsLoginForm from "../components/singi-sms-login-form.gjs";
 
 export default <template>
+  {{bodyClass "login-page"}}
   {{bodyClass "singi-sms-login-page"}}
   {{hideApplicationHeaderButtons "search" "login" "signup" "menu"}}
   {{hideApplicationSidebar}}

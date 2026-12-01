@@ -1,62 +1,145 @@
+@use "lib/viewport";
+
 .singi-sms-login-page {
   .login-fullpage {
     min-height: 100vh;
+    box-sizing: border-box;
+    padding-block: 1.5rem;
   }
 
-  .login-left-side {
-    width: min(420px, 100%);
+  .login-body {
+    padding-inline: 1rem;
+  }
+
+  .login-fullpage .login-left-side {
+    width: min(440px, 100%);
+    padding: 0;
   }
 }
 
 .singi-sms-login-form {
-  padding: 2em;
-  border: 1px solid var(--primary-low);
-  border-radius: var(--border-radius-medium, 8px);
-  background: var(--secondary);
-  box-shadow: 0 8px 24px rgb(0, 0, 0, 0.12);
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--content-border-color);
+  border-radius: var(--d-border-radius);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-card);
 
-  .login-title {
-    margin: 0 0 0.25em;
+  @include viewport.from(sm) {
+    padding: 2rem;
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background-color: var(--tertiary-low);
+    color: var(--tertiary);
+
+    .d-icon {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
+  &__title {
+    margin: 0 0 0.25rem;
     font-size: var(--font-up-3);
   }
 
-  .login-subheader {
-    margin: 0 0 1.5em;
+  &__description {
+    margin: 0;
     color: var(--primary-medium);
+    font-size: var(--font-down-1);
   }
 
-  &__error {
-    margin-bottom: 1em;
-    padding: 0.75em 1em;
-    border: 1px solid var(--danger-low);
-    border-radius: var(--border-radius-small, 4px);
-    background: var(--danger-low);
-    color: var(--danger);
+  &__alert {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+
+    .d-icon {
+      flex-shrink: 0;
+      margin-top: 0.15em;
+    }
   }
 
-  &__form {
-    display: grid;
-    gap: 1em;
+  &__phone-field,
+  &__row {
+    width: 100%;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--primary);
+    font-size: var(--font-down-1-rem);
+    font-weight: 600;
+  }
+
+  &__phone {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    > .form-kit__field {
+      box-sizing: border-box;
+      min-width: 0;
+      width: auto;
+    }
+
+    > .form-kit__field:first-child {
+      flex: 0 0 9.5rem;
+      width: 9.5rem;
+    }
+
+    > .form-kit__field:last-child {
+      flex: 1 1 12rem;
+    }
+
+    .form-kit__control-select {
+      width: 100%;
+      height: var(--space-9);
+      padding-inline: 0.5em;
+      border-radius: var(--d-input-border-radius);
+    }
   }
 
   &__row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
-    gap: 0.75em;
+    gap: 0.75rem;
 
     > .form-kit__field {
-      flex: 1 1 auto;
+      flex: 1 1 12rem;
+      box-sizing: border-box;
       min-width: 0;
-    }
-
-    > .form-kit__field:first-child {
-      flex: 0 0 140px;
+      width: auto;
     }
   }
 
   &__send {
-    margin-bottom: 1px;
-    white-space: nowrap;
+    flex: 1 1 100%;
+    height: var(--space-9);
+
+    @include viewport.from(sm) {
+      flex: 0 0 auto;
+    }
   }
 
   &__submit {

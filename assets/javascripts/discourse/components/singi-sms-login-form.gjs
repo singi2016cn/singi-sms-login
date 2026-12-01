@@ -8,6 +8,7 @@ import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
 import { applyBehaviorTransformer } from "discourse/lib/transformer";
 import DButton from "discourse/ui-kit/d-button";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 
 const COUNTRIES = [
@@ -32,6 +33,7 @@ function errorMessage(error) {
 }
 
 export default class SingiSmsLoginForm extends Component {
+  @service a11y;
   @service siteSettings;
 
   @tracked sending = false;
@@ -88,6 +90,7 @@ export default class SingiSmsLoginForm extends Component {
       }
 
       this.#startCountdown();
+      this.a11y.announce(i18n("js.singi_sms_login.sign_in.code_sent"));
     } catch (e) {
       this.error = errorMessage(e);
     } finally {
@@ -136,14 +139,22 @@ export default class SingiSmsLoginForm extends Component {
 
   <template>
     <div class="singi-sms-login-form">
-      <h1 class="login-title">{{i18n "js.singi_sms_login.sign_in.title"}}</h1>
-      <p class="login-subheader">
-        {{i18n "js.singi_sms_login.sign_in.description"}}
-      </p>
+      <header class="singi-sms-login-form__header">
+        <span aria-hidden="true" class="singi-sms-login-form__icon">
+          {{dIcon "mobile-screen-button"}}
+        </span>
+        <h1 class="singi-sms-login-form__title">
+          {{i18n "js.singi_sms_login.sign_in.title"}}
+        </h1>
+        <p class="singi-sms-login-form__description">
+          {{i18n "js.singi_sms_login.sign_in.description"}}
+        </p>
+      </header>
 
       {{#if this.error}}
-        <div class="singi-sms-login-form__error" role="alert">
-          {{this.error}}
+        <div class="alert alert-error singi-sms-login-form__alert" role="alert">
+          {{dIcon "triangle-exclamation"}}
+          <span>{{this.error}}</span>
         </div>
       {{/if}}
 
@@ -153,39 +164,51 @@ export default class SingiSmsLoginForm extends Component {
         @onSubmit={{this.submit}}
         as |form|
       >
-        <div class="singi-sms-login-form__row">
-          <form.Field
-            @format="full"
-            @name="countryCode"
-            @title={{i18n "js.singi_sms_login.sign_in.country_code"}}
-            @type="select"
-            @validation="required"
-            as |field|
-          >
-            <field.Control as |select|>
-              {{#each this.countryOptions as |option|}}
-                <select.Option
-                  @value={{option.value}}
-                >{{option.name}}</select.Option>
-              {{/each}}
-            </field.Control>
-          </form.Field>
+        <div class="singi-sms-login-form__phone-field">
+          <span class="singi-sms-login-form__label">
+            {{i18n "js.singi_sms_login.sign_in.phone_number"}}
+          </span>
 
-          <form.Field
-            @format="full"
-            @name="phone"
-            @title={{i18n "js.singi_sms_login.sign_in.phone_number"}}
-            @type="input-tel"
-            @validation="required:trim"
-            as |field|
-          >
-            <field.Control autocomplete="tel-national" inputmode="numeric" />
-          </form.Field>
+          <div class="singi-sms-login-form__phone">
+            <form.Field
+              @name="countryCode"
+              @showTitle={{false}}
+              @title={{i18n "js.singi_sms_login.sign_in.country_code"}}
+              @type="select"
+              @validation="required"
+              as |field|
+            >
+              <field.Control
+                aria-label={{i18n "js.singi_sms_login.sign_in.country_code"}}
+                as |select|
+              >
+                {{#each this.countryOptions as |option|}}
+                  <select.Option
+                    @value={{option.value}}
+                  >{{option.name}}</select.Option>
+                {{/each}}
+              </field.Control>
+            </form.Field>
+
+            <form.Field
+              @name="phone"
+              @showTitle={{false}}
+              @title={{i18n "js.singi_sms_login.sign_in.phone_number"}}
+              @type="input-tel"
+              @validation="required:trim"
+              as |field|
+            >
+              <field.Control
+                aria-label={{i18n "js.singi_sms_login.sign_in.phone_number"}}
+                autocomplete="tel-national"
+                inputmode="numeric"
+              />
+            </form.Field>
+          </div>
         </div>
 
         <div class="singi-sms-login-form__row">
           <form.Field
-            @format="full"
             @name="code"
             @title={{i18n "js.singi_sms_login.sign_in.verification_code"}}
             @type="input"

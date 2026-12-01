@@ -15,6 +15,7 @@ zh_CN:
         verification_code: "验证码"
         send_code: "发送验证码"
         resend_in: "%{seconds} 秒后重发"
+        code_sent: "验证码已发送。"
         submit: "登录或注册"
       errors:
         invalid_phone: "请输入正确的手机号。"
