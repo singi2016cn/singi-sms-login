@@ -82,7 +82,7 @@ Install the plugin normally:
 cd /var/discourse
 ./launcher enter app
 cd plugins
-git clone <PLUGIN_REPOSITORY_URL> singi-sms-login
+git clone https://github.com/singi2016cn/singi-sms-login.git singi-sms-login
 exit
 ./launcher rebuild app
 ```
@@ -110,7 +110,7 @@ Then enable `singi_sms_login_enabled` in the admin settings and configure your S
 
 Feedback and pull requests are welcome, especially around additional providers, more country formats, and account recovery flows.
 
-<PLUGIN_REPOSITORY_URL>
+https://github.com/singi2016cn/singi-sms-login
 
 ## Checklist before posting
 

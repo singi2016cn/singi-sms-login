@@ -4,7 +4,7 @@
 # about: Phone number and SMS verification code login for Discourse
 # version: 1.0.0
 # authors: singi
-# url: https://github.com/singi/singi-sms-login
+# url: https://github.com/singi2016cn/singi-sms-login
 # required_version: 3.5.0
 
 enabled_site_setting :singi_sms_login_enabled

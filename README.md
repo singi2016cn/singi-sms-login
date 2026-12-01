@@ -12,7 +12,7 @@ Implementation plan, tests, and the community post draft live under `.agent/docs
 cd /var/discourse
 ./launcher enter app
 cd plugins
-git clone <REPOSITORY_URL> singi-sms-login
+git clone https://github.com/singi2016cn/singi-sms-login.git singi-sms-login
 exit
 ./launcher rebuild app
 ```
