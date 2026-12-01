@@ -1,4 +1,4 @@
-# **Plugin Name** Plugin
+# **Singi Sms Login** Plugin
 
 **Plugin Summary**
 

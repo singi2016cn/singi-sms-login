@@ -3,7 +3,7 @@ en:
     admin:
       site_settings:
         categories:
-          TODO_plugin_name: "Plugin Name"
+          singi_sms_login: "Singi Sms Login"
   js:
-    discourse_plugin_name:
+    singi_sms_login:
       placeholder: placeholder

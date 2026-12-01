@@ -1,4 +1,4 @@
-TODO_plugin_name:
-  plugin_name_enabled:
+singi_sms_login:
+  singi_sms_login_enabled:
     default: false
     client: true

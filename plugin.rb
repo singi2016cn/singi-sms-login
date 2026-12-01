@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# name: discourse-plugin-name
+# name: singi-sms-login
 # about: TODO
 # meta_topic_id: TODO
 # version: 0.0.1
@@ -8,13 +8,13 @@
 # url: TODO
 # required_version: 2.7.0
 
-enabled_site_setting :plugin_name_enabled
+enabled_site_setting :singi_sms_login_enabled
 
-module ::MyPluginModule
-  PLUGIN_NAME = "discourse-plugin-name"
+module ::SingiSmsLogin
+  PLUGIN_NAME = "singi-sms-login"
 end
 
-require_relative "lib/my_plugin_module/engine"
+require_relative "lib/singi_sms_login/engine"
 
 after_initialize do
   # Code which should run after Rails has finished booting
