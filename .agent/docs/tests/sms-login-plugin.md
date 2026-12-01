@@ -23,7 +23,13 @@ bin/rspec plugins/singi-sms-login/spec/system
 bin/lint --fix plugins/singi-sms-login
 ```
 
-手机号登录页是服务端渲染页面，交互 JS 内联在 ERB 中，没有独立的 Ember 组件，因此没有 QUnit 用例；页面契约由 request specs 覆盖。
+手机号登录页由 Ember 路由渲染，组件测试使用 QUnit：
+
+```bash
+bin/qunit plugins/singi-sms-login/test/javascripts
+```
+
+运行 QUnit 需要先安装 Playwright Chromium：`pnpm playwright-install`。
 
 不要直接用 `bundle exec rspec` 或 `bundle exec eslint`，项目要求使用 `bin/` 下的包装器。
 
@@ -150,7 +156,7 @@ bin/lint --fix plugins/singi-sms-login
 
 ## 9. Controller / Request 测试
 
-### 9.1 `POST /singi-sms-login/code`
+### 9.1 `POST /singi-sms-login-api/code`
 
 - 合法手机号返回成功。
 - 非法号码返回 422。
@@ -160,7 +166,7 @@ bin/lint --fix plugins/singi-sms-login
 - 不登录也能访问。
 - CSRF token 无效时按核心规则拒绝。
 
-### 9.2 `POST /singi-sms-login/verify`
+### 9.2 `POST /singi-sms-login-api/verify`
 
 - 正确验证码返回 redirect 到 `/auth/singi_sms_login/callback`。
 - 错误验证码返回 422。

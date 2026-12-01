@@ -1,0 +1,28 @@
+zh_CN:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          singi_sms_login: "手机号登录"
+
+  js:
+    singi_sms_login:
+      sign_in:
+        title: "手机号登录"
+        description: "输入手机号，我们会发送验证码。"
+        country_code: "国家或地区"
+        phone_number: "手机号"
+        verification_code: "验证码"
+        send_code: "发送验证码"
+        resend_in: "%{seconds} 秒后重发"
+        submit: "登录或注册"
+      errors:
+        invalid_phone: "请输入正确的手机号。"
+        rate_limited: "操作过于频繁，请在 %{seconds} 秒后重试。"
+        invalid_code: "验证码错误或已过期。"
+        generic: "出错了，请重试。"
+
+  login:
+    singi_sms_login:
+      title: "手机号"
+      sr_title: "使用手机号登录"

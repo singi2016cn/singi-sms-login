@@ -7,9 +7,15 @@ en:
 
   js:
     singi_sms_login:
-      placeholder: "Verification code"
-      send_code: "Send code"
-      resend_in: "Resend in %{seconds}s"
+      sign_in:
+        title: "Sign in with phone"
+        description: "Enter your phone number. We will send you a verification code."
+        country_code: "Country code"
+        phone_number: "Phone number"
+        verification_code: "Verification code"
+        send_code: "Send code"
+        resend_in: "Resend in %{seconds}s"
+        submit: "Sign in or sign up"
       errors:
         invalid_phone: "Enter a valid phone number."
         rate_limited: "Too many requests. Try again in %{seconds} seconds."

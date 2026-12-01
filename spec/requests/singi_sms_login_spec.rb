@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe SingiSmsLogin::SignInController do
+RSpec.describe SingiSmsLogin::CodesController do
   before do
     SiteSetting.singi_sms_login_provider = "aliyun"
     SiteSetting.singi_sms_login_aliyun_access_key = "key"
@@ -16,35 +16,16 @@ RSpec.describe SingiSmsLogin::SignInController do
     RateLimiter.clear_all_global!
   end
 
-  describe "#show" do
-    it "renders the phone login page with supported country codes" do
-      get "/singi-sms-login"
-
-      expect(response.status).to eq(200)
-      expect(response.body).to include("+86")
-      expect(response.body).to include("+852")
-      expect(response.body).to include("+853")
-    end
-
-    it "returns not found when the plugin is disabled" do
-      SiteSetting.singi_sms_login_enabled = false
-
-      get "/singi-sms-login"
-
-      expect(response.status).to eq(404)
-    end
-  end
-
-  describe "POST /singi-sms-login/code" do
+  describe "POST /singi-sms-login-api/code" do
     it "stores a hashed code and sends it" do
-      post "/singi-sms-login/code", params: { country_code: "86", phone: "13800138000" }
+      post "/singi-sms-login-api/code", params: { country_code: "86", phone: "13800138000" }
 
       expect(response.status).to eq(200)
       expect(SingiSmsLoginCode.for_phone("+8613800138000").count).to eq(1)
     end
 
     it "rejects an invalid phone number" do
-      post "/singi-sms-login/code", params: { country_code: "86", phone: "12345" }
+      post "/singi-sms-login-api/code", params: { country_code: "86", phone: "12345" }
 
       expect(response.status).to eq(422)
       expect(response.parsed_body["errors"]).to be_present
@@ -54,18 +35,18 @@ RSpec.describe SingiSmsLogin::SignInController do
       RateLimiter.enable
       params = { country_code: "86", phone: "13800138000" }
 
-      post "/singi-sms-login/code", params: params
-      post "/singi-sms-login/code", params: params
+      post "/singi-sms-login-api/code", params: params
+      post "/singi-sms-login-api/code", params: params
 
       expect(response.status).to eq(429)
     end
   end
 
-  describe "POST /singi-sms-login/verify" do
+  describe "POST /singi-sms-login-api/verify" do
     it "consumes the code and returns the OmniAuth callback path" do
       record = SingiSmsLoginCode.generate!(phone: "+8613800138000", ttl: 5.minutes)
 
-      post "/singi-sms-login/verify",
+      post "/singi-sms-login-api/verify",
            params: {
              country_code: "86",
              phone: "13800138000",
@@ -80,7 +61,7 @@ RSpec.describe SingiSmsLogin::SignInController do
     it "rejects a wrong code" do
       SingiSmsLoginCode.generate!(phone: "+8613800138000", ttl: 5.minutes)
 
-      post "/singi-sms-login/verify",
+      post "/singi-sms-login-api/verify",
            params: {
              country_code: "86",
              phone: "13800138000",
@@ -95,7 +76,7 @@ RSpec.describe SingiSmsLogin::SignInController do
     it "accepts a proof issued by verification" do
       record = SingiSmsLoginCode.generate!(phone: "+8613800138000", ttl: 5.minutes)
 
-      post "/singi-sms-login/verify",
+      post "/singi-sms-login-api/verify",
            params: {
              country_code: "86",
              phone: "13800138000",

@@ -1,0 +1,234 @@
+import Component from "@glimmer/component";
+import { tracked } from "@glimmer/tracking";
+import { action } from "@ember/object";
+import { service } from "@ember/service";
+import Form from "discourse/components/form";
+import PluginOutlet from "discourse/components/plugin-outlet";
+import lazyHash from "discourse/helpers/lazy-hash";
+import { ajax } from "discourse/lib/ajax";
+import { applyBehaviorTransformer } from "discourse/lib/transformer";
+import DButton from "discourse/ui-kit/d-button";
+import { i18n } from "discourse-i18n";
+
+const COUNTRIES = [
+  { value: "86", name: "China (+86)" },
+  { value: "852", name: "Hong Kong (+852)" },
+  { value: "853", name: "Macau (+853)" },
+];
+
+function errorMessage(error) {
+  const payload = error?.jqXHR?.responseJSON;
+  const wait = payload?.extras?.wait_seconds;
+  if (wait) {
+    return i18n("js.singi_sms_login.errors.rate_limited", { seconds: wait });
+  }
+
+  const errors = payload?.errors;
+  if (Array.isArray(errors) && errors.length > 0) {
+    return errors.join(" ");
+  }
+
+  return i18n("js.singi_sms_login.errors.generic");
+}
+
+export default class SingiSmsLoginForm extends Component {
+  @service siteSettings;
+
+  @tracked sending = false;
+  @tracked verifying = false;
+  @tracked countdown = 0;
+  @tracked error = "";
+
+  formData = { countryCode: "86", phone: "", code: "" };
+  #timer;
+
+  willDestroy() {
+    clearInterval(this.#timer);
+    super.willDestroy(...arguments);
+  }
+
+  get countryOptions() {
+    return COUNTRIES;
+  }
+
+  get sendDisabled() {
+    return this.sending || this.countdown > 0;
+  }
+
+  @action
+  async sendCode() {
+    this.error = "";
+
+    if (!/^\d{6,15}$/.test(this.formData.phone)) {
+      this.error = i18n("js.singi_sms_login.errors.invalid_phone");
+      return;
+    }
+
+    this.sending = true;
+
+    const request = () =>
+      ajax("/singi-sms-login-api/code", {
+        type: "POST",
+        data: {
+          country_code: this.formData.countryCode,
+          phone: this.formData.phone,
+        },
+      });
+
+    try {
+      const result = this.siteSettings.discourse_captcha_enabled
+        ? await applyBehaviorTransformer("request-login-code", request, {
+            context: "login",
+          })
+        : await request();
+
+      if (result?.success === false) {
+        this.error = result.message;
+        return;
+      }
+
+      this.#startCountdown();
+    } catch (e) {
+      this.error = errorMessage(e);
+    } finally {
+      this.sending = false;
+    }
+  }
+
+  @action
+  async submit() {
+    this.error = "";
+
+    if (!/^\d{6}$/.test(this.formData.code)) {
+      this.error = i18n("js.singi_sms_login.errors.invalid_code");
+      return;
+    }
+
+    this.verifying = true;
+
+    try {
+      const result = await ajax("/singi-sms-login-api/verify", {
+        type: "POST",
+        data: {
+          country_code: this.formData.countryCode,
+          phone: this.formData.phone,
+          code: this.formData.code,
+        },
+      });
+      window.location.assign(result.redirect);
+    } catch (e) {
+      this.error = errorMessage(e);
+      this.verifying = false;
+    }
+  }
+
+  #startCountdown() {
+    this.countdown = this.siteSettings.singi_sms_login_resend_seconds || 60;
+    clearInterval(this.#timer);
+    this.#timer = setInterval(() => {
+      this.countdown -= 1;
+      if (this.countdown <= 0) {
+        clearInterval(this.#timer);
+        this.countdown = 0;
+      }
+    }, 1000);
+  }
+
+  <template>
+    <div class="singi-sms-login-form">
+      <h1 class="login-title">{{i18n "js.singi_sms_login.sign_in.title"}}</h1>
+      <p class="login-subheader">
+        {{i18n "js.singi_sms_login.sign_in.description"}}
+      </p>
+
+      {{#if this.error}}
+        <div class="singi-sms-login-form__error" role="alert">
+          {{this.error}}
+        </div>
+      {{/if}}
+
+      <Form
+        class="singi-sms-login-form__form"
+        @data={{this.formData}}
+        @onSubmit={{this.submit}}
+        as |form|
+      >
+        <div class="singi-sms-login-form__row">
+          <form.Field
+            @format="full"
+            @name="countryCode"
+            @title={{i18n "js.singi_sms_login.sign_in.country_code"}}
+            @type="select"
+            @validation="required"
+            as |field|
+          >
+            <field.Control as |select|>
+              {{#each this.countryOptions as |option|}}
+                <select.Option
+                  @value={{option.value}}
+                >{{option.name}}</select.Option>
+              {{/each}}
+            </field.Control>
+          </form.Field>
+
+          <form.Field
+            @format="full"
+            @name="phone"
+            @title={{i18n "js.singi_sms_login.sign_in.phone_number"}}
+            @type="input-tel"
+            @validation="required:trim"
+            as |field|
+          >
+            <field.Control autocomplete="tel-national" inputmode="numeric" />
+          </form.Field>
+        </div>
+
+        <div class="singi-sms-login-form__row">
+          <form.Field
+            @format="full"
+            @name="code"
+            @title={{i18n "js.singi_sms_login.sign_in.verification_code"}}
+            @type="input"
+            @validation="length:6,6"
+            as |field|
+          >
+            <field.Control
+              autocomplete="one-time-code"
+              inputmode="numeric"
+              maxlength="6"
+            />
+          </form.Field>
+
+          <DButton
+            class="btn-default singi-sms-login-form__send"
+            @action={{this.sendCode}}
+            @disabled={{this.sendDisabled}}
+            @isLoading={{this.sending}}
+          >
+            {{#if this.countdown}}
+              {{i18n
+                "js.singi_sms_login.sign_in.resend_in"
+                seconds=this.countdown
+              }}
+            {{else}}
+              {{i18n "js.singi_sms_login.sign_in.send_code"}}
+            {{/if}}
+          </DButton>
+        </div>
+
+        <PluginOutlet
+          @name="code-login-email-step-fields"
+          @outletArgs={{lazyHash context="login"}}
+        />
+
+        <form.Actions>
+          <form.Submit
+            class="btn-primary singi-sms-login-form__submit"
+            @disabled={{this.verifying}}
+            @label="js.singi_sms_login.sign_in.submit"
+          />
+        </form.Actions>
+      </Form>
+    </div>
+  </template>
+}

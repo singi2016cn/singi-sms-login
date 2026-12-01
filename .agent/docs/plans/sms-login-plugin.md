@@ -51,9 +51,9 @@ bin/rake 'plugin:create[singi-sms-login]'
 
 ```text
 登录页 SMS 按钮
-  -> GET /singi-sms-login
-  -> POST /singi-sms-login/code        发送验证码
-  -> POST /singi-sms-login/verify      校验并生成一次性 proof
+  -> GET  /singi-sms-login             Ember 路由渲染表单
+  -> POST /singi-sms-login-api/code    发送验证码
+  -> POST /singi-sms-login-api/verify  校验并生成一次性 proof
   -> GET  /auth/singi_sms_login/callback
   -> Users::OmniauthCallbacksController#complete
   -> 老用户直接登录 / 新用户进入注册补全
@@ -372,18 +372,15 @@ SingiSmsLogin::SmsProviders::Base#send_code(phone:, code:, country:)
 
 使用 `custom_url`，不注入 `login-wrapper`。
 
-页面 `/singi-sms-login` 第一阶段使用服务端渲染、`layout "no_ember"`，与 OmniAuth confirm/failure 页面模式一致。
+页面 `/singi-sms-login` 使用插件注册的 Ember 路由，通过 FormKit 和 ui-kit 组件渲染，保持与 Discourse 登录页一致的视觉风格。
 
 页面元素：
 
-- 区号选择
-- 手机号输入
-- 获取验证码按钮，60 秒倒计时
-- 验证码输入
-- 提交按钮
-- 错误提示，429 显示 `wait_seconds`
-
-前端 JS 只负责 AJAX 和倒计时。
+- 第一行：区号下拉选择（默认 `+86`）和手机号输入框。
+- 第二行：验证码输入框和右侧「发送验证码」按钮。
+- 发送按钮点击时通过 `request-login-code` behavior transformer 接入系统内置人机验证码；未安装 captcha 插件时直接发送。
+- 60 秒重发倒计时。
+- 提交按钮和错误提示，429 显示 `wait_seconds`。
 
 `custom_url` 路径不会透传 `signup=true`；当前核心只在少数 provider 消费该参数，新用户仍由回调链判定为注册，测试覆盖。
 

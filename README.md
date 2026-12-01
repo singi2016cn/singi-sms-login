@@ -2,7 +2,7 @@
 
 Phone number and SMS verification code login for Discourse.
 
-Version: `1.0.0`  
+Version: `1.0.1`  
 Requires Discourse: `3.5.0+`  
 Repository: <https://github.com/singi2016cn/singi-sms-login>  
 Community topic: <https://meta.discourse.org/t/418719>  
@@ -14,6 +14,8 @@ This plugin adds a regular authentication provider that lets users register and 
 
 - Phone number + SMS code registration and login.
 - Standard provider button, like GitHub or Google.
+- Two-row FormKit/ui-kit login form with country-code selector, phone input, code input, and send button.
+- Uses Discourse's built-in captcha when the captcha plugin is available.
 - Supports `+86`, `+852`, and `+853` numbers, with an extensible country registry.
 - Supports Aliyun SMS and Tencent Cloud SMS.
 - Virtual email addresses on the reserved `.invalid` TLD, so Discourse does not try to deliver mail to them.
@@ -114,6 +116,7 @@ Run tests from the Discourse core root:
 
 ```bash
 bin/rspec plugins/singi-sms-login/spec --tag '~type:system'
+bin/qunit plugins/singi-sms-login/test/javascripts
 bin/lint --fix plugins/singi-sms-login
 ```
 

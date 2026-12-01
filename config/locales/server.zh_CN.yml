@@ -1,0 +1,46 @@
+zh_CN:
+  site_settings:
+    singi_sms_login_enabled: "启用手机号登录作为额外的认证方式。"
+    singi_sms_login_button_title: "登录按钮上显示的文字。"
+    singi_sms_login_provider: "用于发送验证码的短信服务商。"
+    singi_sms_login_aliyun_access_key: "阿里云 AccessKey ID。仅当 {{setting:singi_sms_login_provider}} 为 aliyun 时使用。"
+    singi_sms_login_aliyun_access_secret: "阿里云 AccessKey Secret。仅当 {{setting:singi_sms_login_provider}} 为 aliyun 时使用。"
+    singi_sms_login_aliyun_sign_name: "阿里云短信签名。仅当 {{setting:singi_sms_login_provider}} 为 aliyun 时使用。"
+    singi_sms_login_aliyun_template_code: "阿里云短信模板 CODE。仅当 {{setting:singi_sms_login_provider}} 为 aliyun 时使用。"
+    singi_sms_login_tencent_sdk_app_id: "腾讯云短信 SDK AppId。仅当 {{setting:singi_sms_login_provider}} 为 tencent 时使用。"
+    singi_sms_login_tencent_secret_id: "腾讯云 SecretId。仅当 {{setting:singi_sms_login_provider}} 为 tencent 时使用。"
+    singi_sms_login_tencent_secret_key: "腾讯云 SecretKey。仅当 {{setting:singi_sms_login_provider}} 为 tencent 时使用。"
+    singi_sms_login_tencent_sign_name: "腾讯云短信签名。仅当 {{setting:singi_sms_login_provider}} 为 tencent 时使用。"
+    singi_sms_login_tencent_template_id: "腾讯云短信模板 ID。仅当 {{setting:singi_sms_login_provider}} 为 tencent 时使用。"
+    singi_sms_login_code_ttl_minutes: "验证码有效时长。"
+    singi_sms_login_resend_seconds: "重新发送验证码需要等待的时间。"
+    singi_sms_login_max_attempts: "验证码作废前允许的错误尝试次数。"
+    singi_sms_login_allow_connect_existing_user: "允许已登录用户绑定手机号到现有账号。为防止账号接管，建议保持关闭。"
+
+  singi_sms_login:
+    sign_in:
+      title: "手机号登录"
+      description: "输入手机号，我们会发送验证码。"
+      country_code: "国家或地区"
+      phone_number: "手机号"
+      verification_code: "验证码"
+      send_code: "发送验证码"
+      submitting: "提交中"
+      resend_in: "%{seconds} 秒后重发"
+      submit: "登录或注册"
+      errors:
+        invalid_phone: "请输入正确的手机号。"
+        rate_limited: "操作过于频繁，请在 %{seconds} 秒后重试。"
+        invalid_code: "验证码错误或已过期。"
+        generic: "出错了，请重试。"
+    errors:
+      provider_not_configured: "本站尚未配置手机号登录。"
+      proof_invalid: "手机号验证会话无效或已过期。"
+
+  js:
+    singi_sms_login:
+      errors:
+        invalid_phone: "请输入正确的手机号。"
+        rate_limited: "操作过于频繁，请在 %{seconds} 秒后重试。"
+        invalid_code: "验证码错误或已过期。"
+        generic: "出错了，请重试。"

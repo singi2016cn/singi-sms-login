@@ -2,7 +2,7 @@
 
 Discourse 手机号 + 短信验证码登录插件。
 
-版本：`1.0.0`  
+版本：`1.0.1`  
 要求 Discourse：`3.5.0+`  
 仓库：<https://github.com/singi2016cn/singi-sms-login>  
 社区主题：<https://meta.discourse.org/t/418719>
@@ -15,6 +15,8 @@ Discourse 手机号 + 短信验证码登录插件。
 
 - 手机号 + 短信验证码注册和登录。
 - 与 GitHub、Google 等一样的普通登录按钮。
+- 使用 FormKit 和 ui-kit 构建两行表单：区号 + 手机号、验证码 + 发送按钮。
+- 安装验证码插件时自动接入 Discourse 内置人机验证码。
 - 支持 `+86`、`+852`、`+853` 号码，并预留其他国家/地区扩展能力。
 - 支持阿里云短信和腾讯云短信。
 - 使用保留的 `.invalid` 顶级域生成虚拟邮箱，Discourse 不会向这些地址投递邮件。
@@ -115,6 +117,7 @@ API 密钥均标记为 secret，不会下发到浏览器。
 
 ```bash
 bin/rspec plugins/singi-sms-login/spec --tag '~type:system'
+bin/qunit plugins/singi-sms-login/test/javascripts
 bin/lint --fix plugins/singi-sms-login
 ```
 
