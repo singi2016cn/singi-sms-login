@@ -79,7 +79,6 @@
   }
 
   &__phone-field,
-  &__row,
   &__code {
     width: 100%;
   }
@@ -104,8 +103,8 @@
     }
 
     > .form-kit__field:first-child {
-      flex: 0 0 9.5rem;
-      width: 9.5rem;
+      flex: 0 0 5.5rem;
+      width: 5.5rem;
     }
 
     > .form-kit__field:last-child {
@@ -116,7 +115,7 @@
       width: 100%;
       height: var(--space-9);
       margin: 0;
-      padding-inline: 0.5em;
+      padding-inline: 0.35em;
       border-radius: var(--d-input-border-radius);
       cursor: pointer;
     }
@@ -134,6 +133,23 @@
       min-width: 0;
       width: auto;
     }
+  }
+
+  &__code-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+    width: 100%;
+
+    > .form-kit__control-input-wrapper {
+      flex: 1 1 12rem;
+      min-width: 0;
+    }
+  }
+
+  &__code .form-kit__char-counter {
+    display: none;
   }
 
   &__hint {
