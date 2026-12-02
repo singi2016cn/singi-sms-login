@@ -29,7 +29,7 @@ zh_CN:
         invalid_code: "验证码错误或已过期。"
         generic: "出错了，请重试。"
 
-  login:
-    singi_sms_login:
-      title: "使用手机号登录"
-      sr_title: "使用手机号登录"
+    login:
+      singi_sms_login:
+        title: "使用手机号登录"
+        sr_title: "使用手机号登录"

@@ -2,7 +2,7 @@
 
 Discourse 手机号 + 短信验证码登录插件。
 
-版本：`1.0.3`  
+版本：`1.0.4`  
 要求 Discourse：`3.5.0+`  
 仓库：<https://github.com/singi2016cn/singi-sms-login>  
 社区主题：<https://meta.discourse.org/t/418719>
