@@ -2,7 +2,7 @@
 
 Phone number and SMS verification code login for Discourse.
 
-Version: `1.0.4`  
+Version: `1.0.5`  
 Requires Discourse: `3.5.0+`  
 Repository: <https://github.com/singi2016cn/singi-sms-login>  
 Community topic: <https://meta.discourse.org/t/418719>  

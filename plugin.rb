@@ -3,7 +3,7 @@
 # name: singi-sms-login
 # about: Phone number and SMS verification code login for Discourse
 # meta_topic_id: 418719
-# version: 1.0.4
+# version: 1.0.5
 # authors: singi
 # url: https://github.com/singi2016cn/singi-sms-login
 # required_version: 3.5.0

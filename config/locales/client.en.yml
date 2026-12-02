@@ -8,9 +8,9 @@ en:
   js:
     singi_sms_login:
       countries:
-        "86": "China (+86)"
-        "852": "Hong Kong (+852)"
-        "853": "Macau (+853)"
+        "86": "+86"
+        "852": "+852"
+        "853": "+853"
       sign_in:
         title: "Sign in with phone"
         description: "Enter your phone number. We will send you a verification code."
