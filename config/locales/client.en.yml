@@ -20,7 +20,6 @@ en:
         send_code: "Send code"
         resend_in: "Resend in %{seconds}s"
         code_sent: "Verification code sent."
-        code_hint: "Enter the 6-digit code from your SMS."
         submit: "Sign in or sign up"
         other_methods: "Use another sign-in method"
       errors:

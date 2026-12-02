@@ -23,6 +23,9 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
       .dom("input[name='code']")
       .exists("verification code input is rendered");
     assert
+      .dom(".form-kit__container-title")
+      .hasText("Verification code", "code label has no optional marker");
+    assert
       .dom(".singi-sms-login-form__send")
       .hasText("Send code", "send button is visible");
     assert

@@ -194,6 +194,7 @@ export default class SingiSmsLoginForm extends Component {
             </form.Field>
 
             <form.Field
+              @format="full"
               @name="phone"
               @showTitle={{false}}
               @title={{i18n "js.singi_sms_login.sign_in.phone_number"}}
@@ -211,41 +212,38 @@ export default class SingiSmsLoginForm extends Component {
         </div>
 
         <div class="singi-sms-login-form__code">
-          <div class="singi-sms-login-form__row">
-            <form.Field
-              @name="code"
-              @title={{i18n "js.singi_sms_login.sign_in.verification_code"}}
-              @type="input"
-              @validation="length:6,6"
-              as |field|
-            >
+          <form.Field
+            @format="full"
+            @name="code"
+            @title={{i18n "js.singi_sms_login.sign_in.verification_code"}}
+            @type="input"
+            @validation="required|length:6,6"
+            as |field|
+          >
+            <div class="singi-sms-login-form__code-control">
               <field.Control
                 autocomplete="one-time-code"
                 inputmode="numeric"
                 maxlength="6"
               />
-            </form.Field>
 
-            <DButton
-              class="btn-default singi-sms-login-form__send"
-              @action={{this.sendCode}}
-              @disabled={{this.sendDisabled}}
-              @isLoading={{this.sending}}
-            >
-              {{#if this.countdown}}
-                {{i18n
-                  "js.singi_sms_login.sign_in.resend_in"
-                  seconds=this.countdown
-                }}
-              {{else}}
-                {{i18n "js.singi_sms_login.sign_in.send_code"}}
-              {{/if}}
-            </DButton>
-          </div>
-
-          <p class="singi-sms-login-form__hint">
-            {{i18n "js.singi_sms_login.sign_in.code_hint"}}
-          </p>
+              <DButton
+                class="btn-default singi-sms-login-form__send"
+                @action={{this.sendCode}}
+                @disabled={{this.sendDisabled}}
+                @isLoading={{this.sending}}
+              >
+                {{#if this.countdown}}
+                  {{i18n
+                    "js.singi_sms_login.sign_in.resend_in"
+                    seconds=this.countdown
+                  }}
+                {{else}}
+                  {{i18n "js.singi_sms_login.sign_in.send_code"}}
+                {{/if}}
+              </DButton>
+            </div>
+          </form.Field>
         </div>
 
         <PluginOutlet
@@ -255,7 +253,7 @@ export default class SingiSmsLoginForm extends Component {
 
         <form.Actions>
           <form.Submit
-            class="btn-primary singi-sms-login-form__submit"
+            class="btn-large btn-primary singi-sms-login-form__submit"
             @disabled={{this.verifying}}
             @label="js.singi_sms_login.sign_in.submit"
           />

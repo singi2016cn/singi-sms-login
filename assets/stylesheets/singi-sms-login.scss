@@ -12,7 +12,7 @@
   }
 
   .login-fullpage .login-left-side {
-    width: min(440px, 100%);
+    width: min(500px, 100%);
     padding: 0;
   }
 }
@@ -28,6 +28,10 @@
 
   @include viewport.from(sm) {
     padding: 2rem;
+  }
+
+  @include viewport.from(md) {
+    padding: 3rem;
   }
 
   &__header {
@@ -91,55 +95,64 @@
     font-weight: 600;
   }
 
-  &__phone {
+  &__phone,
+  &__code-control {
     display: flex;
     flex-wrap: wrap;
+    align-items: stretch;
     gap: 0.5rem;
 
+    .form-kit__control-input,
+    .form-kit__control-select {
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      padding: 0.75em 0.77em !important;
+      border: 1px solid var(--primary-low-mid);
+      border-radius: var(--d-input-border-radius);
+      background-color: var(--secondary);
+      line-height: normal;
+
+      &:focus:not(:disabled),
+      &:focus-visible:not(:disabled) {
+        border-color: var(--tertiary);
+        outline: none;
+        box-shadow: 0 0 0 2px rgb(var(--tertiary-rgb), 0.25);
+      }
+    }
+
+    .form-kit__control-select {
+      padding-inline-end: 1.75em !important;
+      cursor: pointer;
+    }
+  }
+
+  &__phone {
     > .form-kit__field {
       box-sizing: border-box;
       min-width: 0;
-      width: auto;
     }
 
     > .form-kit__field:first-child {
-      flex: 0 0 5.5rem;
-      width: 5.5rem;
+      flex: 0 0 auto;
+
+      .form-kit__container-content {
+        width: auto;
+      }
+
+      .form-kit__control-select {
+        width: auto;
+        min-width: 6.5rem;
+      }
     }
 
     > .form-kit__field:last-child {
       flex: 1 1 12rem;
     }
-
-    .form-kit__control-select {
-      width: 100%;
-      height: var(--space-9);
-      margin: 0;
-      padding-inline: 0.35em;
-      border-radius: var(--d-input-border-radius);
-      cursor: pointer;
-    }
-  }
-
-  &__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem;
-
-    > .form-kit__field {
-      flex: 1 1 12rem;
-      box-sizing: border-box;
-      min-width: 0;
-      width: auto;
-    }
   }
 
   &__code-control {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.5rem;
     width: 100%;
 
     > .form-kit__control-input-wrapper {
@@ -152,15 +165,9 @@
     display: none;
   }
 
-  &__hint {
-    margin: 0.5rem 0 0;
-    color: var(--primary-medium);
-    font-size: var(--font-down-1);
-  }
-
   &__send {
     flex: 1 1 100%;
-    height: var(--space-9);
+    white-space: nowrap;
 
     @include viewport.from(sm) {
       flex: 0 0 auto;
