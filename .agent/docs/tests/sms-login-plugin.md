@@ -301,3 +301,15 @@ bin/qunit plugins/singi-sms-login/test/javascripts
   - `/singi-sms-login` 不可用。
   - 已有用户仍可用邮箱/密码登录。
   - 已创建的 `UserAssociatedAccount` 数据保留，重新开启后可继续使用。
+
+## 20. v1.1.0 发送记录测试
+
+- `SingiSmsLoginDelivery`：保留期映射、永久保留、自定义天数、旧记录清理、手机号/状态/服务商筛选。
+- `SingiSmsLogin::DeliveryLogger`：记录完整手机号、IP、用户 ID、错误信息和状态。
+- `CodesController`：成功、失败、限流、非法手机号都会写入对应状态的发送记录。
+- `SingiSmsLogin::Admin::DeliveriesController`：
+  - 管理员可访问 JSON 列表。
+  - 非管理员被拒绝。
+  - 手机号/状态筛选生效。
+  - CSV 导出包含完整手机号和错误信息。
+- 当前验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 34 examples 全绿。

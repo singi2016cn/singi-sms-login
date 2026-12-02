@@ -2,7 +2,7 @@
 
 Phone number and SMS verification code login for Discourse.
 
-Version: `1.0.6`  
+Version: `1.1.0`  
 Requires Discourse: `3.5.0+`  
 Repository: <https://github.com/singi2016cn/singi-sms-login>  
 Community topic: <https://meta.discourse.org/t/418719>  
@@ -22,6 +22,8 @@ This plugin adds a regular authentication provider that lets users register and 
 - Users can add and verify a real email address later from their account settings.
 - Existing Discourse gates still apply: invitations, approval, second factor authentication, IP bans, and DiscourseConnect.
 - HMAC-hashed verification codes, single-use consumption, attempt limits, and rate limits.
+- Admin-only delivery logs with search, infinite scroll, and CSV export.
+- Configurable log retention: forever, 1 month, 3 months, 6 months, 1 year, or custom days.
 - No changes to Discourse core code.
 
 ## Installation
@@ -89,6 +91,8 @@ All settings are under **Admin → Settings → Login → Phone Login**.
 | `singi_sms_login_resend_seconds` | Resend cooldown in seconds. Default: `60`. |
 | `singi_sms_login_max_attempts` | Failed attempts before a code is discarded. Default: `5`. |
 | `singi_sms_login_allow_connect_existing_user` | Allow logged-in users to connect a phone number to an existing account. Keep disabled to prevent account takeover. |
+| `singi_sms_login_log_retention` | Log retention period: `forever`, `one_month`, `three_months`, `six_months`, `one_year`, or `custom`. |
+| `singi_sms_login_log_retention_days` | Custom retention period in days when `singi_sms_login_log_retention` is `custom`. |
 
 API credentials are marked as secrets and are not sent to the browser.
 
@@ -102,6 +106,20 @@ API credentials are marked as secrets and are not sent to the browser.
 - By default, users cannot take over an existing account just by entering its phone number.
 - If your site uses `allowed_email_domains`, add `sms.invalid` to the allowlist.
 - Disabling the plugin removes the login button and plugin routes. Existing associated accounts are preserved.
+
+## Delivery logs
+
+Admins can open **Admin → Plugins → Phone Login → Delivery logs** to search verification-code delivery attempts.
+
+The log page supports:
+
+- Phone number search.
+- Status and provider filters.
+- Infinite scroll loading.
+- CSV export.
+- Full phone number, IP address, error message, and user ID, visible to admins only.
+
+Logs are cleaned up when new delivery records are created, according to `singi_sms_login_log_retention`.
 
 ## Limitations
 

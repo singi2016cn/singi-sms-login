@@ -16,6 +16,8 @@ en:
     singi_sms_login_resend_seconds: "How long a user must wait before requesting another code."
     singi_sms_login_max_attempts: "Maximum failed verification attempts before a code is discarded."
     singi_sms_login_allow_connect_existing_user: "Allow logged-in users to connect a phone number to their existing account. Keep this disabled to prevent account takeover."
+    singi_sms_login_log_retention: "How long verification code delivery logs are retained."
+    singi_sms_login_log_retention_days: "Custom retention period in days. Only used when {{setting:singi_sms_login_log_retention}} is custom."
 
   singi_sms_login:
     sign_in:

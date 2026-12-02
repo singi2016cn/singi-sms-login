@@ -93,3 +93,23 @@ singi_sms_login:
     default: false
     client: false
     area: "singi_sms_login"
+
+  singi_sms_login_log_retention:
+    default: "one_month"
+    type: enum
+    choices:
+      - forever
+      - one_month
+      - three_months
+      - six_months
+      - one_year
+      - custom
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_log_retention_days:
+    default: 30
+    min: 1
+    max: 3650
+    client: false
+    area: "singi_sms_login"

@@ -19,11 +19,17 @@ module SingiSmsLogin
         CodeGenerator.call(phone: phone, ttl: SiteSetting.singi_sms_login_code_ttl_minutes.minutes)
       SmsSender.call(phone: phone, code: code, country: phone.profile)
 
+      log_delivery(phone: phone, status: "success")
       render json: success_json
     rescue PhoneNumber::InvalidNumber
+      log_delivery(phone: params[:phone].to_s, status: "invalid_phone")
       render_json_error(I18n.t("singi_sms_login.sign_in.errors.invalid_phone"), status: 422)
+    rescue RateLimiter::LimitExceeded
+      log_delivery(phone: params[:phone].to_s, status: "rate_limited")
+      raise
     rescue SmsProviders::Base::DeliveryError => error
       Rails.logger.warn("singi-sms-login: #{error.message}")
+      log_delivery(phone: phone, status: "failed", error_message: error.message)
       render_json_error(I18n.t("singi_sms_login.sign_in.errors.generic"), status: 502)
     end
 
@@ -38,6 +44,16 @@ module SingiSmsLogin
       ).performed!
       RateLimiter.new(nil, "singi_sms_login_ip:#{request.remote_ip}", 10, 1.hour).performed!
       RateLimiter.new(nil, "singi_sms_login_global", 100, 1.hour, global: true).performed!
+    end
+
+    def log_delivery(phone:, status:, error_message: nil)
+      DeliveryLogger.call(
+        phone: phone,
+        status: status,
+        error_message: error_message,
+        ip_address: request.remote_ip,
+        user_id: current_user&.id,
+      )
     end
 
     def ensure_enabled

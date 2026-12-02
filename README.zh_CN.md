@@ -2,7 +2,7 @@
 
 Discourse 手机号 + 短信验证码登录插件。
 
-版本：`1.0.6`  
+版本：`1.1.0`  
 要求 Discourse：`3.5.0+`  
 仓库：<https://github.com/singi2016cn/singi-sms-login>  
 社区主题：<https://meta.discourse.org/t/418719>
@@ -23,6 +23,8 @@ Discourse 手机号 + 短信验证码登录插件。
 - 用户可在账号设置中自行绑定并验证真实邮箱。
 - Discourse 原有门禁继续生效：邀请制、用户审批、二步验证、IP 封禁、DiscourseConnect。
 - 验证码使用 HMAC 哈希存储，单次消费，带尝试次数限制和限流。
+- 管理员可查看发送记录，支持搜索、无限滚动和 CSV 导出。
+- 日志保留策略可配置：永久、1 个月、3 个月、6 个月、1 年或自定义天数。
 - 不修改 Discourse core 代码。
 
 ## 安装
@@ -90,6 +92,8 @@ Discourse 要求每个账号都有邮箱地址。本插件会根据规范化后�
 | `singi_sms_login_resend_seconds` | 重新发送冷却时间，单位秒。默认 `60`。 |
 | `singi_sms_login_max_attempts` | 验证码作废前的错误尝试次数。默认 `5`。 |
 | `singi_sms_login_allow_connect_existing_user` | 是否允许已登录用户把手机号绑定到现有账号。为防止账号接管，建议保持关闭。 |
+| `singi_sms_login_log_retention` | 日志保留策略：`forever`、`one_month`、`three_months`、`six_months`、`one_year` 或 `custom`。 |
+| `singi_sms_login_log_retention_days` | 当保留策略为 `custom` 时的保留天数。 |
 
 API 密钥均标记为 secret，不会下发到浏览器。
 
@@ -103,6 +107,20 @@ API 密钥均标记为 secret，不会下发到浏览器。
 - 默认情况下，用户不能仅凭输入手机号接管已有账号。
 - 如果站点启用了 `allowed_email_domains`，请加入 `sms.invalid`。
 - 关闭插件后，登录按钮和插件路由会失效；已有的关联账号数据会保留。
+
+## 发送记录
+
+管理员可在 **后台 → 插件 → 手机号登录 → 发送记录** 中查看验证码发送尝试。
+
+页面支持：
+
+- 手机号搜索。
+- 状态和服务商筛选。
+- 下拉无限滚动加载。
+- CSV 导出。
+- 完整手机号、IP 地址、错误信息和用户 ID，仅管理员可见。
+
+日志会在新增发送记录时按 `singi_sms_login_log_retention` 配置清理。
 
 ## 限制
 

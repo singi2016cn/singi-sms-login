@@ -16,6 +16,8 @@ zh_CN:
     singi_sms_login_resend_seconds: "重新发送验证码需要等待的时间。"
     singi_sms_login_max_attempts: "验证码作废前允许的错误尝试次数。"
     singi_sms_login_allow_connect_existing_user: "允许已登录用户绑定手机号到现有账号。为防止账号接管，建议保持关闭。"
+    singi_sms_login_log_retention: "验证码发送记录的保留时长。"
+    singi_sms_login_log_retention_days: "自定义保留天数。仅当 {{setting:singi_sms_login_log_retention}} 为 custom 时使用。"
 
   singi_sms_login:
     sign_in:

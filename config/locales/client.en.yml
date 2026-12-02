@@ -7,6 +7,31 @@ en:
 
   js:
     singi_sms_login:
+      admin:
+        title: "Phone Login"
+        nav:
+          deliveries: "Delivery logs"
+        deliveries:
+          title: "Verification code delivery logs"
+          description: "Search SMS verification code delivery attempts and export them as CSV."
+          export: "Export CSV"
+          search_placeholder: "Search phone number"
+          clear_filters: "Clear filters"
+          all_statuses: "All statuses"
+          all_providers: "All providers"
+          created_at: "Time"
+          phone: "Phone number"
+          status: "Status"
+          provider: "Provider"
+          ip_address: "IP address"
+          user_id: "User ID"
+          error_message: "Error"
+          empty: "No delivery logs found."
+          statuses:
+            success: "Success"
+            failed: "Failed"
+            rate_limited: "Rate limited"
+            invalid_phone: "Invalid phone"
       countries:
         "86": "+86"
         "852": "+852"

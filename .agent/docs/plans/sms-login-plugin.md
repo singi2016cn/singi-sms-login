@@ -434,3 +434,12 @@ SingiSmsLogin::SmsProviders::Base#send_code(phone:, code:, country:)
 - 已实现 site settings、i18n、provider 注册、国家注册表、手机号规范化、验证码表与服务、阿里云/腾讯云 adapter、限流、一次性 proof、OmniAuth strategy、controllers、服务端登录页和 RSpec 测试。
 - 已验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 22 examples 全绿；`bin/lint --fix plugins/singi-sms-login` 通过。
 - 已跳过：骨架自带的 Playwright 系统测试（本机未安装浏览器）；`db:dump_structure`（本机缺少 PostgreSQL 15/16 的 `pg_ctl`）。这两个检查需要在完整环境补跑。
+
+## 16. v1.1.0 发送记录
+
+- 新增 `singi_sms_login_deliveries` 表，记录手机号、国家代码、服务商、状态、完整错误、IP、用户 ID 和时间。
+- 发码链路记录 `success`、`failed`、`rate_limited`、`invalid_phone` 四类事件。
+- 新增保留期设置：永久、1 个月、3 个月、6 个月、1 年、自定义天数；新增记录时按配置清理旧日志。
+- 管理员可在 Admin → Plugins → Phone Login → Delivery logs 查看记录，支持搜索、状态/服务商筛选、无限滚动和 CSV 导出。
+- CSV 导出接口位于插件 API 前缀下，使用 POST + Blob 下载，避免 Discourse admin HTML 路由拦截。
+- 验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 34 examples 全绿；`bin/lint --fix plugins/singi-sms-login` 通过。
