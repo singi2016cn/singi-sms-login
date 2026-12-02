@@ -11,11 +11,13 @@ module SingiSmsLogin
 
       DEFAULT_LIMIT = 50
       MAX_LIMIT = 100
+      MAX_CURSOR = 2**63 - 1
+      MAX_PHONE_LENGTH = 30
 
       def index
-        limit = (params[:limit].presence || DEFAULT_LIMIT).to_i.clamp(1, MAX_LIMIT)
+        limit = page_limit
         logs = filtered_logs
-        logs = logs.where("id < ?", positive_integer!(:cursor)) if params[:cursor].present?
+        logs = logs.where("id < ?", cursor) if params[:cursor].present?
         logs = logs.recent_first.limit(limit + 1).to_a
 
         has_more = logs.length > limit
@@ -32,11 +34,11 @@ module SingiSmsLogin
 
       def export
         csv =
-          CSV.generate do |csv|
-            csv << %w[
+          CSV.generate do |rows|
+            rows << %w[
               id
               created_at
-              phone
+              masked_phone
               country_code
               provider
               status
@@ -45,15 +47,15 @@ module SingiSmsLogin
               user_id
             ]
 
-            filtered_logs.recent_first.find_each do |log|
-              csv << [
+            filtered_logs.find_each(order: :desc) do |log|
+              rows << [
                 log.id,
-                log.created_at,
-                log.phone,
+                log.created_at.iso8601,
+                log.masked_phone,
                 log.country_code,
                 log.provider,
                 log.status,
-                log.error_message,
+                csv_safe(log.error_message),
                 log.ip_address,
                 log.user_id,
               ]
@@ -68,24 +70,48 @@ module SingiSmsLogin
 
       private
 
+      # Spreadsheet apps evaluate cells starting with these characters as formulas.
+      def csv_safe(value)
+        string = value.to_s
+        string.match?(/\A[=+\-@\t\r]/) ? "'#{string}" : string
+      end
+
       def filtered_logs
         logs = SingiSmsLoginDelivery.all
-        logs = logs.with_phone(params[:phone])
+        logs = logs.with_phone(params[:phone].to_s.first(MAX_PHONE_LENGTH))
         logs = logs.with_status(params[:status])
         logs = logs.with_provider(params[:provider])
-
-        start_date = parse_date(:start_date)
-        end_date = parse_date(:end_date)
-        logs = logs.where("created_at >= ?", start_date) if start_date
-        logs = logs.where("created_at <= ?", end_date) if end_date
+        logs = logs.created_from(parse_time(:start_date))
+        logs = logs.created_until(parse_time(:end_date, end_of_day: true))
         logs
       end
 
-      def parse_date(key)
-        return if params[key].blank?
+      def page_limit
+        (params[:limit].presence || DEFAULT_LIMIT).to_i.clamp(1, MAX_LIMIT)
+      end
 
-        Time.zone.parse(params[key])
-      rescue ArgumentError
+      def cursor
+        value = Integer(params[:cursor].to_s, exception: false)
+        if value.blank? || value <= 0 || value > MAX_CURSOR
+          raise Discourse::InvalidParameters.new(:cursor)
+        end
+
+        value
+      end
+
+      def parse_time(key, end_of_day: false)
+        raw = params[key]
+        return if raw.blank?
+
+        time = Time.zone.parse(raw.to_s)
+        return if time.nil?
+
+        if end_of_day && !raw.to_s.match?(/\d{2}:\d{2}/)
+          time.end_of_day
+        else
+          time
+        end
+      rescue ArgumentError, TypeError
         nil
       end
     end

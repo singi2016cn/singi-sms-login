@@ -16,6 +16,7 @@ export default {
         {
           label: "singi_sms_login.admin.nav.deliveries",
           route: "adminPlugins.show.singi-sms-login-deliveries",
+          description: "singi_sms_login.admin.deliveries.description",
         },
       ]);
     });

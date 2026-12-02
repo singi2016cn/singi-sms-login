@@ -304,12 +304,13 @@ bin/qunit plugins/singi-sms-login/test/javascripts
 
 ## 20. v1.1.0 发送记录测试
 
-- `SingiSmsLoginDelivery`：保留期映射、永久保留、自定义天数、旧记录清理、手机号/状态/服务商筛选。
-- `SingiSmsLogin::DeliveryLogger`：记录完整手机号、IP、用户 ID、错误信息和状态。
+- `SingiSmsLoginDelivery`：保留期映射、永久保留、自定义天数、旧记录清理、手机号脱敏、手机号/状态/服务商筛选。
+- `SingiSmsLogin::DeliveryLogger`：记录完整手机号（仅存储，不对外返回）、IP、用户 ID、错误信息和状态。
 - `CodesController`：成功、失败、限流、非法手机号都会写入对应状态的发送记录。
 - `SingiSmsLogin::Admin::DeliveriesController`：
-  - 管理员可访问 JSON 列表。
-  - 非管理员被拒绝。
-  - 手机号/状态筛选生效。
-  - CSV 导出包含完整手机号和错误信息。
-- 当前验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 34 examples 全绿。
+  - 管理员可访问 JSON 列表，非管理员被拒绝。
+  - 手机号、状态、服务商、日期筛选生效。
+  - 游标分页按 id 倒序，返回 `has_more` 和 `next_cursor`。
+  - 手机号在 API 与 CSV 中均脱敏，原始手机号不出现在响应中。
+  - CSV 导出包含脱敏手机号、完整错误信息、IP 和用户 ID。
+- 当前验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 全绿。

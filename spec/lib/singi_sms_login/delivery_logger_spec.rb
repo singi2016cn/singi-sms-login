@@ -28,4 +28,24 @@ RSpec.describe SingiSmsLogin::DeliveryLogger do
 
     expect(SingiSmsLoginDelivery.last.phone).to eq("abc")
   end
+
+  it "uses an explicit country code when the phone cannot be parsed" do
+    described_class.call(phone: "12345", status: "invalid_phone", country_code: "852")
+
+    expect(SingiSmsLoginDelivery.last.country_code).to eq("852")
+  end
+
+  it "still records an attempt when the submitted phone is blank" do
+    expect { described_class.call(phone: "", status: "invalid_phone") }.to change {
+      SingiSmsLoginDelivery.count
+    }.by(1)
+
+    expect(SingiSmsLoginDelivery.last.phone).to eq("unknown")
+  end
+
+  it "truncates an oversized submitted phone" do
+    described_class.call(phone: "1" * 200, status: "invalid_phone")
+
+    expect(SingiSmsLoginDelivery.last.phone.length).to eq(described_class::MAX_PHONE_LENGTH)
+  end
 end

@@ -439,7 +439,8 @@ SingiSmsLogin::SmsProviders::Base#send_code(phone:, code:, country:)
 
 - 新增 `singi_sms_login_deliveries` 表，记录手机号、国家代码、服务商、状态、完整错误、IP、用户 ID 和时间。
 - 发码链路记录 `success`、`failed`、`rate_limited`、`invalid_phone` 四类事件。
-- 新增保留期设置：永久、1 个月、3 个月、6 个月、1 年、自定义天数；新增记录时按配置清理旧日志。
-- 管理员可在 Admin → Plugins → Phone Login → Delivery logs 查看记录，支持搜索、状态/服务商筛选、无限滚动和 CSV 导出。
-- CSV 导出接口位于插件 API 前缀下，使用 POST + Blob 下载，避免 Discourse admin HTML 路由拦截。
-- 验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 34 examples 全绿；`bin/lint --fix plugins/singi-sms-login` 通过。
+- 新增保留期设置：永久、1 个月、3 个月、6 个月、1 年、自定义天数；每日定时任务按配置清理旧日志。
+- 管理员可在 Admin → Plugins → Phone Login → Delivery logs 查看记录，支持搜索、状态/服务商/日期筛选、无限滚动和 CSV 导出。
+- API 与 CSV 中的手机号均脱敏；IP 地址仅管理员可见且不脱敏。
+- CSV 导出为管理员 GET 路由，直接下载文件。
+- 验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 全绿；`bin/lint --fix plugins/singi-sms-login` 通过。

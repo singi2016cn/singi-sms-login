@@ -118,9 +118,9 @@ API 密钥均标记为 secret，不会下发到浏览器。
 - 状态和服务商筛选。
 - 下拉无限滚动加载。
 - CSV 导出。
-- 完整手机号、IP 地址、错误信息和用户 ID，仅管理员可见。
+- 脱敏手机号、IP 地址、错误信息和用户 ID，仅管理员可见。
 
-日志会在新增发送记录时按 `singi_sms_login_log_retention` 配置清理。
+日志会按 `singi_sms_login_log_retention` 配置每天自动清理。
 
 ## 限制
 

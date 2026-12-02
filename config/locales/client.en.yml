@@ -19,6 +19,7 @@ en:
           clear_filters: "Clear filters"
           all_statuses: "All statuses"
           all_providers: "All providers"
+          table_caption: "SMS verification code delivery attempts"
           created_at: "Time"
           phone: "Phone number"
           status: "Status"
@@ -27,15 +28,26 @@ en:
           user_id: "User ID"
           error_message: "Error"
           empty: "No delivery logs found."
+          no_results: "No delivery logs match these filters."
           statuses:
             success: "Success"
             failed: "Failed"
             rate_limited: "Rate limited"
             invalid_phone: "Invalid phone"
+          providers:
+            aliyun: "Aliyun"
+            tencent: "Tencent Cloud"
       countries:
         "86": "+86"
         "852": "+852"
         "853": "+853"
+      log_retention:
+        forever: "Forever"
+        one_month: "1 month"
+        three_months: "3 months"
+        six_months: "6 months"
+        one_year: "1 year"
+        custom: "Custom days"
       sign_in:
         title: "Sign in with phone"
         description: "Enter your phone number. We will send you a verification code."

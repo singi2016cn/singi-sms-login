@@ -1,299 +1,371 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { on } from "@ember/modifier";
 import { action } from "@ember/object";
-import { cancel, debounce } from "@ember/runloop";
-import eq from "discourse/helpers/eq";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import DButton from "discourse/ui-kit/d-button";
+import discourseDebounce from "discourse/lib/debounce";
+import { INPUT_DELAY } from "discourse/lib/environment";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
+import DDateTimeInputRange from "discourse/ui-kit/d-date-time-input-range";
+import DEmptyState from "discourse/ui-kit/d-empty-state";
+import DFilterControls from "discourse/ui-kit/d-filter-controls";
 import DLoadMore from "discourse/ui-kit/d-load-more";
-import DTextField from "discourse/ui-kit/d-text-field";
+import DPageSubheader from "discourse/ui-kit/d-page-subheader";
 import dFormatDate from "discourse/ui-kit/helpers/d-format-date";
 import { i18n } from "discourse-i18n";
 
+const ALL = "all";
 const STATUSES = ["success", "failed", "rate_limited", "invalid_phone"];
 const PROVIDERS = ["aliyun", "tencent"];
+const PAGE_SIZE = 50;
+const MAX_SEARCH_LENGTH = 30;
 
 export default class SingiSmsLoginDeliveries extends Component {
-  @tracked phone = "";
-  @tracked status = "";
-  @tracked provider = "";
   @tracked logs = [];
-  @tracked cursor = null;
-  @tracked hasMore = true;
+  @tracked meta = {};
   @tracked loading = false;
+  @tracked loadingMore = false;
+  @tracked searchText = "";
+  @tracked selectedStatus = ALL;
+  @tracked selectedProvider = ALL;
+  @tracked startDate = null;
+  @tracked endDate = null;
 
-  #timer;
+  #requestId = 0;
 
   constructor() {
     super(...arguments);
-    this.reload();
+    this.refresh();
   }
 
-  willDestroy() {
-    cancel(this.#timer);
-    super.willDestroy(...arguments);
+  get statusOptions() {
+    return [
+      {
+        value: ALL,
+        label: i18n("singi_sms_login.admin.deliveries.all_statuses"),
+      },
+      ...STATUSES.map((value) => ({
+        value,
+        label: i18n(`singi_sms_login.admin.deliveries.statuses.${value}`),
+      })),
+    ];
   }
 
-  get statuses() {
-    return STATUSES.map((value) => ({
-      value,
-      label: i18n(`singi_sms_login.admin.deliveries.statuses.${value}`),
-    }));
+  get providerOptions() {
+    return [
+      {
+        value: ALL,
+        label: i18n("singi_sms_login.admin.deliveries.all_providers"),
+      },
+      ...PROVIDERS.map((value) => ({
+        value,
+        label: i18n(`singi_sms_login.admin.deliveries.providers.${value}`),
+      })),
+    ];
   }
 
-  get providers() {
-    return PROVIDERS;
+  get dropdownOptions() {
+    return {
+      status: this.statusOptions,
+      provider: this.providerOptions,
+    };
   }
 
-  get queryString() {
-    const params = new URLSearchParams();
-    if (this.phone) {
-      params.set("phone", this.phone);
+  get dropdownValues() {
+    return {
+      status: this.selectedStatus,
+      provider: this.selectedProvider,
+    };
+  }
+
+  get defaultDropdownValues() {
+    return {
+      status: ALL,
+      provider: ALL,
+    };
+  }
+
+  get hasFilters() {
+    return Boolean(
+      this.searchText ||
+      this.selectedStatus !== ALL ||
+      this.selectedProvider !== ALL ||
+      this.startDate ||
+      this.endDate
+    );
+  }
+
+  get hasDateFilter() {
+    return Boolean(this.startDate || this.endDate);
+  }
+
+  get emptyTitle() {
+    return i18n(
+      this.hasFilters
+        ? "singi_sms_login.admin.deliveries.no_results"
+        : "singi_sms_login.admin.deliveries.empty"
+    );
+  }
+
+  get requestParams() {
+    const params = {};
+
+    if (this.searchText) {
+      params.phone = this.searchText;
     }
-    if (this.status) {
-      params.set("status", this.status);
+    if (this.selectedStatus !== ALL) {
+      params.status = this.selectedStatus;
     }
-    if (this.provider) {
-      params.set("provider", this.provider);
+    if (this.selectedProvider !== ALL) {
+      params.provider = this.selectedProvider;
     }
-    return params.toString();
+    if (this.startDate) {
+      params.start_date = moment(this.startDate).format("YYYY-MM-DD");
+    }
+    if (this.endDate) {
+      params.end_date = moment(this.endDate).format("YYYY-MM-DD");
+    }
+
+    return params;
   }
 
   get csvUrl() {
-    const query = this.queryString;
-    return `/singi-sms-login-api/admin/deliveries/export${query ? `?${query}` : ""}`;
+    const params = new URLSearchParams(this.requestParams);
+    const query = params.toString();
+    return `/admin/plugins/singi-sms-login/deliveries/export${query ? `?${query}` : ""}`;
+  }
+
+  statusLabel(status) {
+    return i18n(`singi_sms_login.admin.deliveries.statuses.${status}`);
+  }
+
+  providerLabel(provider) {
+    return i18n(`singi_sms_login.admin.deliveries.providers.${provider}`);
   }
 
   @action
-  updatePhone(value) {
-    this.phone = value;
-    this.reload();
+  onTextFilterChange(event) {
+    this.searchText = (event.target.value || "")
+      .trim()
+      .slice(0, MAX_SEARCH_LENGTH);
+    discourseDebounce(this, this.refresh, INPUT_DELAY);
   }
 
   @action
-  updateStatus(event) {
-    this.status = event.target.value;
-    this.reload();
+  onDropdownFilterChange(key, value) {
+    if (key === "status") {
+      this.selectedStatus = value || ALL;
+    } else if (key === "provider") {
+      this.selectedProvider = value || ALL;
+    }
+
+    this.refresh();
   }
 
   @action
-  updateProvider(event) {
-    this.provider = event.target.value;
-    this.reload();
+  changeDateRange(range) {
+    this.startDate = range.from || null;
+    this.endDate = range.to || null;
+    this.refresh();
   }
 
   @action
   clearFilters() {
-    this.phone = "";
-    this.status = "";
-    this.provider = "";
-    this.reload();
+    this.searchText = "";
+    this.selectedStatus = ALL;
+    this.selectedProvider = ALL;
+    this.startDate = null;
+    this.endDate = null;
+
+    return this.refresh();
   }
 
   @action
-  reload() {
-    cancel(this.#timer);
-    this.#timer = debounce(this, this.fetchLogs, 250);
-  }
-
-  @action
-  async fetchLogs(reset = true) {
-    if (this.loading) {
-      return;
-    }
-
-    if (reset) {
-      this.logs = [];
-      this.cursor = null;
-      this.hasMore = true;
-    }
-
-    if (!this.hasMore) {
-      return;
-    }
-
+  async refresh() {
+    const requestId = ++this.#requestId;
     this.loading = true;
-    const params = new URLSearchParams(this.queryString);
-    params.set("limit", "50");
-    if (this.cursor) {
-      params.set("cursor", String(this.cursor));
-    }
+    this.loadingMore = false;
 
     try {
-      const result = await ajax(
-        `/admin/plugins/singi-sms-login/deliveries.json?${params.toString()}`
-      );
-      const rows = result.deliveries || [];
-      this.logs = reset ? rows : [...this.logs, ...rows];
-      this.cursor = result.meta?.next_cursor || null;
-      this.hasMore = Boolean(result.meta?.has_more);
-    } catch (error) {
-      popupAjaxError(error);
-    } finally {
-      this.loading = false;
-    }
-  }
-
-  @action
-  loadMore() {
-    return this.fetchLogs(false);
-  }
-
-  @action
-  async exportCsv() {
-    const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
-
-    try {
-      const response = await fetch(this.csvUrl, {
-        method: "POST",
-        headers: {
-          "X-CSRF-Token": csrf || "",
-        },
-      });
-
-      if (!response.ok) {
-        popupAjaxError(await response.json().catch(() => ({})));
+      const result = await this.#fetchDeliveries();
+      if (requestId !== this.#requestId || this.isDestroying) {
         return;
       }
 
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "singi-sms-login-deliveries.csv";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      this.logs = result.deliveries || [];
+      this.meta = result.meta || {};
     } catch (error) {
-      popupAjaxError(error);
+      if (requestId === this.#requestId && !this.isDestroying) {
+        popupAjaxError(error);
+      }
+    } finally {
+      if (requestId === this.#requestId && !this.isDestroying) {
+        this.loading = false;
+      }
     }
+  }
+
+  @action
+  async loadMore() {
+    if (!this.meta.has_more || this.loadingMore) {
+      return;
+    }
+
+    const requestId = this.#requestId;
+    const cursor = this.meta.next_cursor;
+    this.loadingMore = true;
+
+    try {
+      const result = await this.#fetchDeliveries(cursor);
+      if (
+        requestId !== this.#requestId ||
+        cursor !== this.meta.next_cursor ||
+        this.isDestroying
+      ) {
+        return;
+      }
+
+      this.logs = [...this.logs, ...(result.deliveries || [])];
+      this.meta = result.meta || {};
+    } catch (error) {
+      if (requestId === this.#requestId && !this.isDestroying) {
+        popupAjaxError(error);
+      }
+    } finally {
+      if (requestId === this.#requestId && !this.isDestroying) {
+        this.loadingMore = false;
+      }
+    }
+  }
+
+  @action
+  exportCsv() {
+    window.location.href = this.csvUrl;
+  }
+
+  async #fetchDeliveries(cursor) {
+    const params = new URLSearchParams(this.requestParams);
+    params.set("limit", PAGE_SIZE);
+    if (cursor) {
+      params.set("cursor", String(cursor));
+    }
+
+    return ajax(
+      `/admin/plugins/singi-sms-login/deliveries.json?${params.toString()}`
+    );
   }
 
   <template>
     <section class="singi-sms-login-deliveries">
-      <header class="singi-sms-login-deliveries__header">
-        <div>
-          <h2>{{i18n "singi_sms_login.admin.deliveries.title"}}</h2>
-          <p>{{i18n "singi_sms_login.admin.deliveries.description"}}</p>
-        </div>
-        <DButton
-          class="btn-default"
-          @action={{this.exportCsv}}
-          @icon="file-arrow-down"
-          @label="singi_sms_login.admin.deliveries.export"
-        />
-      </header>
-
-      <div class="singi-sms-login-deliveries__filters">
-        <DTextField
-          @onChange={{this.updatePhone}}
-          @placeholderKey="singi_sms_login.admin.deliveries.search_placeholder"
-          @value={{this.phone}}
-        />
-
-        <select
-          aria-label={{i18n "singi_sms_login.admin.deliveries.status"}}
-          class="form-control"
-          {{on "change" this.updateStatus}}
-        >
-          <option value="">{{i18n
-              "singi_sms_login.admin.deliveries.all_statuses"
-            }}</option>
-          {{#each this.statuses as |status|}}
-            <option
-              selected={{eq this.status status.value}}
-              value={{status.value}}
-            >
-              {{status.label}}
-            </option>
-          {{/each}}
-        </select>
-
-        <select
-          aria-label={{i18n "singi_sms_login.admin.deliveries.provider"}}
-          class="form-control"
-          {{on "change" this.updateProvider}}
-        >
-          <option value="">{{i18n
-              "singi_sms_login.admin.deliveries.all_providers"
-            }}</option>
-          {{#each this.providers as |provider|}}
-            <option selected={{eq this.provider provider}} value={{provider}}>
-              {{provider}}
-            </option>
-          {{/each}}
-        </select>
-
-        <DButton
-          class="btn-default"
-          @action={{this.clearFilters}}
-          @label="singi_sms_login.admin.deliveries.clear_filters"
-        />
-      </div>
-
-      <DLoadMore
-        @action={{this.loadMore}}
-        @enabled={{this.hasMore}}
-        @isLoading={{this.loading}}
+      <DPageSubheader
+        @descriptionLabel={{i18n
+          "singi_sms_login.admin.deliveries.description"
+        }}
+        @titleLabel={{i18n "singi_sms_login.admin.deliveries.title"}}
       >
-        <table class="d-table singi-sms-login-deliveries__table">
-          <thead class="d-table__header">
-            <tr class="d-table__row">
-              <th class="d-table__header-cell">{{i18n
-                  "singi_sms_login.admin.deliveries.created_at"
-                }}</th>
-              <th class="d-table__header-cell">{{i18n
-                  "singi_sms_login.admin.deliveries.phone"
-                }}</th>
-              <th class="d-table__header-cell">{{i18n
-                  "singi_sms_login.admin.deliveries.status"
-                }}</th>
-              <th class="d-table__header-cell">{{i18n
-                  "singi_sms_login.admin.deliveries.provider"
-                }}</th>
-              <th class="d-table__header-cell">{{i18n
-                  "singi_sms_login.admin.deliveries.ip_address"
-                }}</th>
-              <th class="d-table__header-cell">{{i18n
-                  "singi_sms_login.admin.deliveries.user_id"
-                }}</th>
-              <th class="d-table__header-cell">{{i18n
-                  "singi_sms_login.admin.deliveries.error_message"
-                }}</th>
-            </tr>
-          </thead>
-          <tbody class="d-table__body">
-            {{#if this.logs.length}}
-              {{#each this.logs as |delivery|}}
-                <tr class="d-table__row">
-                  <td class="d-table__cell">{{dFormatDate
-                      delivery.created_at
-                    }}</td>
-                  <td class="d-table__cell">{{delivery.phone}}</td>
-                  <td class="d-table__cell">{{delivery.status}}</td>
-                  <td class="d-table__cell">{{delivery.provider}}</td>
-                  <td class="d-table__cell">{{delivery.ip_address}}</td>
-                  <td class="d-table__cell">{{delivery.user_id}}</td>
-                  <td class="d-table__cell">{{delivery.error_message}}</td>
-                </tr>
-              {{/each}}
-            {{else}}
-              {{#unless this.loading}}
-                <tr class="d-table__row">
-                  <td class="d-table__cell" colspan="7">
-                    {{i18n "singi_sms_login.admin.deliveries.empty"}}
-                  </td>
-                </tr>
-              {{/unless}}
-            {{/if}}
-          </tbody>
-        </table>
-      </DLoadMore>
+        <:actions as |actions|>
+          <actions.Default
+            @action={{this.exportCsv}}
+            @icon="file-arrow-down"
+            @label="singi_sms_login.admin.deliveries.export"
+          />
+        </:actions>
+      </DPageSubheader>
 
-      <DConditionalLoadingSpinner @condition={{this.loading}} />
+      <DFilterControls
+        @additionalFiltersActive={{this.hasDateFilter}}
+        @defaultDropdownValue={{this.defaultDropdownValues}}
+        @dropdownOptions={{this.dropdownOptions}}
+        @dropdownValue={{this.dropdownValues}}
+        @initialTextFilter={{this.searchText}}
+        @inputPlaceholder={{i18n
+          "singi_sms_login.admin.deliveries.search_placeholder"
+        }}
+        @loading={{this.loading}}
+        @onDropdownFilterChange={{this.onDropdownFilterChange}}
+        @onResetFilters={{this.clearFilters}}
+        @onTextFilterChange={{this.onTextFilterChange}}
+        @showNoResults={{false}}
+      >
+        <:additionalFilters>
+          <DDateTimeInputRange
+            @clearable={{true}}
+            @from={{this.startDate}}
+            @onChange={{this.changeDateRange}}
+            @showFromTime={{false}}
+            @showToTime={{false}}
+            @to={{this.endDate}}
+          />
+        </:additionalFilters>
+      </DFilterControls>
+
+      <DConditionalLoadingSpinner @condition={{this.loading}}>
+        {{#if this.logs.length}}
+          <DLoadMore
+            @action={{this.loadMore}}
+            @enabled={{this.meta.has_more}}
+            @isLoading={{this.loadingMore}}
+          >
+            <table class="d-table singi-sms-login-deliveries__table">
+              <caption class="sr-only">{{i18n
+                  "singi_sms_login.admin.deliveries.table_caption"
+                }}</caption>
+              <thead class="d-table__header">
+                <tr class="d-table__row">
+                  <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.created_at"
+                    }}</th>
+                  <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.phone"
+                    }}</th>
+                  <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.status"
+                    }}</th>
+                  <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.provider"
+                    }}</th>
+                  <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.ip_address"
+                    }}</th>
+                  <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.user_id"
+                    }}</th>
+                  <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.error_message"
+                    }}</th>
+                </tr>
+              </thead>
+              <tbody class="d-table__body">
+                {{#each this.logs as |delivery|}}
+                  <tr class="d-table__row">
+                    <td class="d-table__cell --time">{{dFormatDate
+                        delivery.created_at
+                      }}</td>
+                    <td
+                      class="d-table__cell --phone"
+                    >{{delivery.masked_phone}}</td>
+                    <td class="d-table__cell --status">
+                      <span
+                        class="singi-sms-login-deliveries__status --{{delivery.status}}"
+                      >{{this.statusLabel delivery.status}}</span>
+                    </td>
+                    <td class="d-table__cell --provider">{{this.providerLabel
+                        delivery.provider
+                      }}</td>
+                    <td class="d-table__cell --ip">{{delivery.ip_address}}</td>
+                    <td class="d-table__cell --user">{{delivery.user_id}}</td>
+                    <td
+                      class="d-table__cell --error"
+                    >{{delivery.error_message}}</td>
+                  </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </DLoadMore>
+        {{else}}
+          <DEmptyState @icon="inbox" @title={{this.emptyTitle}} />
+        {{/if}}
+      </DConditionalLoadingSpinner>
     </section>
   </template>
 }

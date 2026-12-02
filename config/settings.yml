@@ -96,14 +96,7 @@ singi_sms_login:
 
   singi_sms_login_log_retention:
     default: "one_month"
-    type: enum
-    choices:
-      - forever
-      - one_month
-      - three_months
-      - six_months
-      - one_year
-      - custom
+    enum: "SingiSmsLoginLogRetentionSiteSetting"
     client: false
     area: "singi_sms_login"
 

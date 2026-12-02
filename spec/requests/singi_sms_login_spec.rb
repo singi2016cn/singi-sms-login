@@ -61,6 +61,21 @@ RSpec.describe SingiSmsLogin::CodesController do
       expect(response.status).to eq(429)
       expect(SingiSmsLoginDelivery.last.status).to eq("rate_limited")
     end
+
+    it "records a failed delivery with the provider error" do
+      allow(SingiSmsLogin::SmsSender).to receive(:call).and_raise(
+        SingiSmsLogin::SmsProviders::Base::DeliveryError,
+        "provider timeout",
+      )
+
+      post "/singi-sms-login-api/code", params: { country_code: "86", phone: "13800138000" }
+
+      expect(response.status).to eq(502)
+      delivery = SingiSmsLoginDelivery.last
+      expect(delivery.status).to eq("failed")
+      expect(delivery.error_message).to eq("provider timeout")
+      expect(delivery.phone).to eq("+8613800138000")
+    end
   end
 
   describe "POST /singi-sms-login-api/verify" do

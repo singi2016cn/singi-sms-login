@@ -117,9 +117,9 @@ The log page supports:
 - Status and provider filters.
 - Infinite scroll loading.
 - CSV export.
-- Full phone number, IP address, error message, and user ID, visible to admins only.
+- Masked phone numbers, plus IP address, error message, and user ID, visible to admins only.
 
-Logs are cleaned up when new delivery records are created, according to `singi_sms_login_log_retention`.
+Logs are pruned daily according to `singi_sms_login_log_retention`.
 
 ## Limitations
 

@@ -15,12 +15,12 @@ class SingiSmsLoginDelivery < ActiveRecord::Base
   validates :status, inclusion: { in: STATUSES }
   validates :provider, inclusion: { in: PROVIDERS }
 
-  after_create :prune_old_records
-
   scope :with_phone,
         ->(phone) { where("phone ILIKE ?", "%#{sanitize_sql_like(phone.to_s)}%") if phone.present? }
-  scope :with_status, ->(status) { where(status: status) if status.present? }
-  scope :with_provider, ->(provider) { where(provider: provider) if provider.present? }
+  scope :with_status, ->(status) { where(status: status) if STATUSES.include?(status) }
+  scope :with_provider, ->(provider) { where(provider: provider) if PROVIDERS.include?(provider) }
+  scope :created_from, ->(time) { where("created_at >= ?", time) if time }
+  scope :created_until, ->(time) { where("created_at <= ?", time) if time }
   scope :recent_first, -> { order(id: :desc) }
 
   def self.retention_days
@@ -32,15 +32,23 @@ class SingiSmsLoginDelivery < ActiveRecord::Base
   end
 
   def self.prune_old!
-    days = retention_days
-    return if days.blank?
+    days = retention_days.to_i
+    return if days <= 0
 
     where("created_at < ?", days.days.ago).delete_all
   end
 
-  private
+  def masked_phone
+    SingiSmsLogin::PhoneNumber.parse(phone).masked
+  rescue SingiSmsLogin::PhoneNumber::InvalidNumber
+    self.class.mask_raw_phone(phone)
+  end
 
-  def prune_old_records
-    self.class.prune_old!
+  def self.mask_raw_phone(value)
+    digits = value.to_s.delete("^0-9")
+    return "***" if digits.blank?
+    return "+#{digits.first(2)}***" if digits.length <= 6
+
+    "+#{digits.first(2)}#{"*" * (digits.length - 6)}#{digits.last(4)}"
   end
 end
