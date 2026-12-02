@@ -1,6 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
+import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
 import Form from "discourse/components/form";
 import PluginOutlet from "discourse/components/plugin-outlet";
@@ -11,11 +12,7 @@ import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 
-const COUNTRIES = [
-  { value: "86", name: "China (+86)" },
-  { value: "852", name: "Hong Kong (+852)" },
-  { value: "853", name: "Macau (+853)" },
-];
+const COUNTRIES = ["86", "852", "853"];
 
 function errorMessage(error) {
   const payload = error?.jqXHR?.responseJSON;
@@ -50,7 +47,10 @@ export default class SingiSmsLoginForm extends Component {
   }
 
   get countryOptions() {
-    return COUNTRIES;
+    return COUNTRIES.map((value) => ({
+      value,
+      name: i18n(`js.singi_sms_login.countries.${value}`),
+    }));
   }
 
   get sendDisabled() {
@@ -138,12 +138,15 @@ export default class SingiSmsLoginForm extends Component {
   }
 
   <template>
-    <div class="singi-sms-login-form">
+    <section
+      aria-labelledby="singi-sms-login-title"
+      class="singi-sms-login-form"
+    >
       <header class="singi-sms-login-form__header">
         <span aria-hidden="true" class="singi-sms-login-form__icon">
           {{dIcon "mobile-screen-button"}}
         </span>
-        <h1 class="singi-sms-login-form__title">
+        <h1 class="singi-sms-login-form__title" id="singi-sms-login-title">
           {{i18n "js.singi_sms_login.sign_in.title"}}
         </h1>
         <p class="singi-sms-login-form__description">
@@ -207,36 +210,42 @@ export default class SingiSmsLoginForm extends Component {
           </div>
         </div>
 
-        <div class="singi-sms-login-form__row">
-          <form.Field
-            @name="code"
-            @title={{i18n "js.singi_sms_login.sign_in.verification_code"}}
-            @type="input"
-            @validation="length:6,6"
-            as |field|
-          >
-            <field.Control
-              autocomplete="one-time-code"
-              inputmode="numeric"
-              maxlength="6"
-            />
-          </form.Field>
+        <div class="singi-sms-login-form__code">
+          <div class="singi-sms-login-form__row">
+            <form.Field
+              @name="code"
+              @title={{i18n "js.singi_sms_login.sign_in.verification_code"}}
+              @type="input"
+              @validation="length:6,6"
+              as |field|
+            >
+              <field.Control
+                autocomplete="one-time-code"
+                inputmode="numeric"
+                maxlength="6"
+              />
+            </form.Field>
 
-          <DButton
-            class="btn-default singi-sms-login-form__send"
-            @action={{this.sendCode}}
-            @disabled={{this.sendDisabled}}
-            @isLoading={{this.sending}}
-          >
-            {{#if this.countdown}}
-              {{i18n
-                "js.singi_sms_login.sign_in.resend_in"
-                seconds=this.countdown
-              }}
-            {{else}}
-              {{i18n "js.singi_sms_login.sign_in.send_code"}}
-            {{/if}}
-          </DButton>
+            <DButton
+              class="btn-default singi-sms-login-form__send"
+              @action={{this.sendCode}}
+              @disabled={{this.sendDisabled}}
+              @isLoading={{this.sending}}
+            >
+              {{#if this.countdown}}
+                {{i18n
+                  "js.singi_sms_login.sign_in.resend_in"
+                  seconds=this.countdown
+                }}
+              {{else}}
+                {{i18n "js.singi_sms_login.sign_in.send_code"}}
+              {{/if}}
+            </DButton>
+          </div>
+
+          <p class="singi-sms-login-form__hint">
+            {{i18n "js.singi_sms_login.sign_in.code_hint"}}
+          </p>
         </div>
 
         <PluginOutlet
@@ -252,6 +261,12 @@ export default class SingiSmsLoginForm extends Component {
           />
         </form.Actions>
       </Form>
-    </div>
+
+      <div class="singi-sms-login-form__footer">
+        <LinkTo class="singi-sms-login-form__alt-link" @route="login">
+          {{i18n "js.singi_sms_login.sign_in.other_methods"}}
+        </LinkTo>
+      </div>
+    </section>
   </template>
 }

@@ -1,7 +1,7 @@
 zh_CN:
   site_settings:
     singi_sms_login_enabled: "启用手机号登录作为额外的认证方式。"
-    singi_sms_login_button_title: "登录按钮上显示的文字。"
+    singi_sms_login_button_title: "可选的登录按钮文字。留空时跟随站点语言。"
     singi_sms_login_provider: "用于发送验证码的短信服务商。"
     singi_sms_login_aliyun_access_key: "阿里云 AccessKey ID。仅当 {{setting:singi_sms_login_provider}} 为 aliyun 时使用。"
     singi_sms_login_aliyun_access_secret: "阿里云 AccessKey Secret。仅当 {{setting:singi_sms_login_provider}} 为 aliyun 时使用。"

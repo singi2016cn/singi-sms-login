@@ -7,6 +7,10 @@ en:
 
   js:
     singi_sms_login:
+      countries:
+        "86": "China (+86)"
+        "852": "Hong Kong (+852)"
+        "853": "Macau (+853)"
       sign_in:
         title: "Sign in with phone"
         description: "Enter your phone number. We will send you a verification code."
@@ -16,7 +20,9 @@ en:
         send_code: "Send code"
         resend_in: "Resend in %{seconds}s"
         code_sent: "Verification code sent."
+        code_hint: "Enter the 6-digit code from your SMS."
         submit: "Sign in or sign up"
+        other_methods: "Use another sign-in method"
       errors:
         invalid_phone: "Enter a valid phone number."
         rate_limited: "Too many requests. Try again in %{seconds} seconds."
@@ -25,5 +31,5 @@ en:
 
   login:
     singi_sms_login:
-      title: "Phone"
+      title: "Sign in with phone"
       sr_title: "Sign in with phone"

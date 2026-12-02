@@ -6,7 +6,7 @@ singi_sms_login:
     area: "singi_sms_login"
 
   singi_sms_login_button_title:
-    default: "Sign in with phone"
+    default: ""
     client: true
     area: "singi_sms_login"
 
