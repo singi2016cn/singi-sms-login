@@ -5,6 +5,7 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import discourseDebounce from "discourse/lib/debounce";
 import { INPUT_DELAY } from "discourse/lib/environment";
+import DCopyButton from "discourse/ui-kit/d-copy-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import DDateTimeInputRange from "discourse/ui-kit/d-date-time-input-range";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
@@ -319,6 +320,9 @@ export default class SingiSmsLoginDeliveries extends Component {
                       "singi_sms_login.admin.deliveries.phone"
                     }}</th>
                   <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.code"
+                    }}</th>
+                  <th class="d-table__header-cell" scope="col">{{i18n
                       "singi_sms_login.admin.deliveries.status"
                     }}</th>
                   <th class="d-table__header-cell" scope="col">{{i18n
@@ -333,9 +337,6 @@ export default class SingiSmsLoginDeliveries extends Component {
                   <th class="d-table__header-cell" scope="col">{{i18n
                       "singi_sms_login.admin.deliveries.error_message"
                     }}</th>
-                  <th class="d-table__header-cell" scope="col">{{i18n
-                      "singi_sms_login.admin.deliveries.code"
-                    }}</th>
                 </tr>
               </thead>
               <tbody class="d-table__body">
@@ -344,7 +345,28 @@ export default class SingiSmsLoginDeliveries extends Component {
                     <td class="d-table__cell --time">{{dFormatDate
                         delivery.created_at
                       }}</td>
-                    <td class="d-table__cell --phone">{{delivery.phone}}</td>
+                    <td class="d-table__cell --phone">
+                      <span class="singi-sms-login-deliveries__value"
+                        >{{delivery.phone}}</span
+                      >
+                      <DCopyButton
+                        class="singi-sms-login-deliveries__copy"
+                        @value={{delivery.phone}}
+                        @ariaLabel="Copy phone number"
+                      />
+                    </td>
+                    <td class="d-table__cell --code">
+                      <span class="singi-sms-login-deliveries__value"
+                        >{{delivery.display_code}}</span
+                      >
+                      {{#if delivery.display_code}}
+                        <DCopyButton
+                          class="singi-sms-login-deliveries__copy"
+                          @value={{delivery.display_code}}
+                          @ariaLabel="Copy verification code"
+                        />
+                      {{/if}}
+                    </td>
                     <td class="d-table__cell --status">
                       <span
                         class="singi-sms-login-deliveries__status --{{delivery.status}}"
@@ -358,9 +380,6 @@ export default class SingiSmsLoginDeliveries extends Component {
                     <td
                       class="d-table__cell --error"
                     >{{delivery.error_message}}</td>
-                    <td
-                      class="d-table__cell --code"
-                    >{{delivery.display_code}}</td>
                   </tr>
                 {{/each}}
               </tbody>

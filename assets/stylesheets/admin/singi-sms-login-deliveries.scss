@@ -6,6 +6,7 @@
     .d-table__header-cell,
     .d-table__cell.--time,
     .d-table__cell.--phone,
+    .d-table__cell.--code,
     .d-table__cell.--status,
     .d-table__cell.--provider,
     .d-table__cell.--ip,
@@ -21,6 +22,37 @@
     .d-table__cell.--error {
       min-width: 14rem;
       color: var(--primary-medium);
+    }
+
+    .d-table__cell.--phone,
+    .d-table__cell.--code {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+
+      &:hover .singi-sms-login-deliveries__copy {
+        opacity: 1;
+      }
+    }
+  }
+
+  &__value {
+    flex: 0 0 auto;
+  }
+
+  &__copy {
+    opacity: 0;
+    flex: 0 0 auto;
+    padding: 0.125rem;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    background: transparent;
+    color: var(--primary-medium);
+    transition: opacity 0.15s ease;
+
+    &:hover {
+      color: var(--primary);
     }
   }
 

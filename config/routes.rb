@@ -8,7 +8,9 @@ end
 Discourse::Application.routes.draw do
   get "/singi-sms-login" => "singi_sms_login/page#show", :as => :singi_sms_login_page
 
-  scope "/admin/plugins/singi-sms-login", constraints: AdminConstraint.new do
+  scope "/admin/plugins/singi-sms-login" do
+    get "/deliveries" => "admin/plugins#index"
+
     get "/deliveries.json" => "singi_sms_login/admin/deliveries#index",
         :as => :singi_sms_login_admin_deliveries,
         :defaults => {
@@ -21,9 +23,6 @@ Discourse::Application.routes.draw do
           format: :csv,
         }
   end
-
-  get "/admin/plugins/singi-sms-login/deliveries" => "admin/plugins#index",
-      :constraints => AdminConstraint.new
 
   mount ::SingiSmsLogin::Engine, at: "singi-sms-login-api"
 end
