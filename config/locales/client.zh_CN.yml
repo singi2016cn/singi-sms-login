@@ -68,6 +68,7 @@ zh_CN:
         title: "绑定手机号"
         description: "输入手机号，将其绑定到当前账号。"
         submit: "绑定手机号"
+        already_bound: "该手机号（%{phone}）已被其他账号绑定。"
       errors:
         invalid_phone: "请输入正确的手机号。"
         rate_limited: "操作过于频繁，请在 %{seconds} 秒后重试。"

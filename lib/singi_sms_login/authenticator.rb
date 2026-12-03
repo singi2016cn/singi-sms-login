@@ -88,6 +88,25 @@ module SingiSmsLogin
       true
     end
 
+    def after_authenticate(auth_token, existing_account: nil)
+      association =
+        UserAssociatedAccount.find_by(
+          provider_name: auth_token[:provider],
+          provider_uid: auth_token[:uid],
+        )
+
+      if existing_account && association && association.user_id != existing_account.id
+        raise Discourse::InvalidAccess.new(
+          I18n.t(
+            "singi_sms_login.connect.already_bound",
+            phone: description_for_auth_hash(auth_token),
+          ),
+        )
+      end
+
+      super
+    end
+
     private
 
     def mask_phone(phone)

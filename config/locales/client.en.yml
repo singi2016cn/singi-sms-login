@@ -68,6 +68,7 @@ en:
         title: "Bind phone number"
         description: "Enter your phone number to bind it to your account."
         submit: "Bind phone"
+        already_bound: "This phone number (%{phone}) is already bound to another account."
       errors:
         invalid_phone: "Enter a valid phone number."
         rate_limited: "Too many requests. Try again in %{seconds} seconds."
