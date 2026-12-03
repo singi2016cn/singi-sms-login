@@ -5,7 +5,11 @@ module SingiSmsLogin
     class UnknownProvider < StandardError
     end
 
-    PROVIDERS = { "aliyun" => SmsProviders::Aliyun, "tencent" => SmsProviders::Tencent }.freeze
+    PROVIDERS = {
+      "aliyun" => SmsProviders::Aliyun,
+      "tencent" => SmsProviders::Tencent,
+      "test" => SmsProviders::Test,
+    }.freeze
 
     def self.call(phone:, code:, country: :default)
       provider_class = PROVIDERS[SiteSetting.singi_sms_login_provider]

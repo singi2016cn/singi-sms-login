@@ -313,4 +313,7 @@ bin/qunit plugins/singi-sms-login/test/javascripts
   - 游标分页按 id 倒序，返回 `has_more` 和 `next_cursor`。
   - 手机号在 API 与 CSV 中均脱敏，原始手机号不出现在响应中。
   - CSV 导出包含脱敏手机号、完整错误信息、IP 和用户 ID。
-- 当前验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 全绿。
+- 管理页组件（QUnit）：默认请求参数、表格渲染与手机号脱敏、空状态、游标加载更多。
+- 当前验证：
+  - `bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 全绿。
+  - `bin/qunit plugins/singi-sms-login/test` 全绿。

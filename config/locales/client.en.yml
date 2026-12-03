@@ -27,6 +27,7 @@ en:
           ip_address: "IP address"
           user_id: "User ID"
           error_message: "Error"
+          code: "Verification code"
           empty: "No delivery logs found."
           no_results: "No delivery logs match these filters."
           statuses:
@@ -37,6 +38,7 @@ en:
           providers:
             aliyun: "Aliyun"
             tencent: "Tencent Cloud"
+            test: "Test (local)"
       countries:
         "86": "+86"
         "852": "+852"
@@ -67,5 +69,6 @@ en:
 
     login:
       singi_sms_login:
+        name: "Phone"
         title: "Sign in with phone"
         sr_title: "Sign in with phone"

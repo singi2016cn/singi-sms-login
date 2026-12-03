@@ -12,7 +12,8 @@ module SingiSmsLogin
       error_message: nil,
       ip_address: nil,
       user_id: nil,
-      country_code: nil
+      country_code: nil,
+      code: nil
     )
       phone_value = phone.respond_to?(:e164) ? phone.e164 : phone.to_s
       phone_value = phone_value.first(MAX_PHONE_LENGTH)
@@ -34,6 +35,7 @@ module SingiSmsLogin
         error_message: error_message,
         ip_address: ip_address,
         user_id: user_id,
+        code: code,
       )
     rescue StandardError => error
       Rails.logger.warn(

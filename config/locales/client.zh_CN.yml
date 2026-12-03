@@ -27,6 +27,7 @@ zh_CN:
           ip_address: "IP 地址"
           user_id: "用户 ID"
           error_message: "错误信息"
+          code: "验证码"
           empty: "暂无发送记录。"
           no_results: "没有符合筛选条件的发送记录。"
           statuses:
@@ -37,6 +38,7 @@ zh_CN:
           providers:
             aliyun: "阿里云"
             tencent: "腾讯云"
+            test: "测试（本地）"
       countries:
         "86": "+86"
         "852": "+852"
@@ -67,5 +69,6 @@ zh_CN:
 
     login:
       singi_sms_login:
+        name: "手机号"
         title: "使用手机号登录"
         sr_title: "使用手机号登录"

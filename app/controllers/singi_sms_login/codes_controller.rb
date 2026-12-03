@@ -19,7 +19,7 @@ module SingiSmsLogin
         CodeGenerator.call(phone: phone, ttl: SiteSetting.singi_sms_login_code_ttl_minutes.minutes)
       deliver_code(phone, code)
 
-      log_delivery(phone: phone, status: "success")
+      log_delivery(phone: phone, status: "success", code: code)
       render json: success_json
     rescue PhoneNumber::InvalidNumber
       log_delivery(
@@ -58,7 +58,7 @@ module SingiSmsLogin
       RateLimiter.new(nil, "singi_sms_login_global", 100, 1.hour, global: true).performed!
     end
 
-    def log_delivery(phone:, status:, error_message: nil, country_code: nil)
+    def log_delivery(phone:, status:, error_message: nil, country_code: nil, code: nil)
       DeliveryLogger.call(
         phone: phone,
         status: status,
@@ -66,6 +66,7 @@ module SingiSmsLogin
         ip_address: request.remote_ip,
         user_id: current_user&.id,
         country_code: country_code,
+        code: code,
       )
     end
 

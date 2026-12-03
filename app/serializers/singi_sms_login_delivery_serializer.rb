@@ -9,5 +9,6 @@ class SingiSmsLoginDeliverySerializer < ApplicationSerializer
              :error_message,
              :ip_address,
              :user_id,
-             :created_at
+             :created_at,
+             :display_code
 end

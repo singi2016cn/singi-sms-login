@@ -16,7 +16,7 @@ import { i18n } from "discourse-i18n";
 
 const ALL = "all";
 const STATUSES = ["success", "failed", "rate_limited", "invalid_phone"];
-const PROVIDERS = ["aliyun", "tencent"];
+const PROVIDERS = ["aliyun", "tencent", "test"];
 const PAGE_SIZE = 50;
 const MAX_SEARCH_LENGTH = 30;
 
@@ -333,6 +333,9 @@ export default class SingiSmsLoginDeliveries extends Component {
                   <th class="d-table__header-cell" scope="col">{{i18n
                       "singi_sms_login.admin.deliveries.error_message"
                     }}</th>
+                  <th class="d-table__header-cell" scope="col">{{i18n
+                      "singi_sms_login.admin.deliveries.code"
+                    }}</th>
                 </tr>
               </thead>
               <tbody class="d-table__body">
@@ -357,6 +360,9 @@ export default class SingiSmsLoginDeliveries extends Component {
                     <td
                       class="d-table__cell --error"
                     >{{delivery.error_message}}</td>
+                    <td
+                      class="d-table__cell --code"
+                    >{{delivery.display_code}}</td>
                   </tr>
                 {{/each}}
               </tbody>

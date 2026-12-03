@@ -2,7 +2,7 @@
 
 class SingiSmsLoginDelivery < ActiveRecord::Base
   STATUSES = %w[success failed rate_limited invalid_phone].freeze
-  PROVIDERS = %w[aliyun tencent].freeze
+  PROVIDERS = %w[aliyun tencent test].freeze
 
   RETENTION_DAYS = {
     "one_month" => 30,
@@ -39,9 +39,15 @@ class SingiSmsLoginDelivery < ActiveRecord::Base
   end
 
   def masked_phone
+    return phone if provider == "test"
+
     SingiSmsLogin::PhoneNumber.parse(phone).masked
   rescue SingiSmsLogin::PhoneNumber::InvalidNumber
     self.class.mask_raw_phone(phone)
+  end
+
+  def display_code
+    return code if provider == "test"
   end
 
   def self.mask_raw_phone(value)

@@ -16,6 +16,7 @@ singi_sms_login:
     choices:
       - aliyun
       - tencent
+      - test
     client: false
     area: "singi_sms_login"
 
