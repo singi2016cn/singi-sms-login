@@ -20,6 +20,8 @@ en:
     singi_sms_login_log_retention_days: "When {{setting:singi_sms_login_log_retention}} is set to custom, enter the exact number of days here (e.g. 90 for 3 months). Ignored for forever or fixed periods."
 
   singi_sms_login:
+    connect:
+      already_bound: "This phone number (%{phone}) is already bound to another account."
     sign_in:
       title: "Sign in with phone"
       description: "Enter your phone number. We will send you a verification code."

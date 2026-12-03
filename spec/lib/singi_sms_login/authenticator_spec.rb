@@ -60,4 +60,115 @@ RSpec.describe SingiSmsLogin::Authenticator do
       expect(authenticator.description_for_user(user)).to eq("+8613*****8000")
     end
   end
+
+  describe "#after_authenticate" do
+    fab!(:user_a) { Fabricate(:user) }
+    fab!(:user_b) { Fabricate(:user) }
+
+    let(:phone) { "+8613800138000" }
+    let(:auth_hash) do
+      OmniAuth::AuthHash.new(
+        provider: "singi_sms_login",
+        uid: phone,
+        info: {
+          email: "#{phone.delete("+")}@sms.invalid",
+          nickname: "user8000",
+          name: nil,
+        },
+        credentials: {},
+        extra: { phone: phone },
+      )
+    end
+
+    before { SiteSetting.singi_sms_login_allow_connect_existing_user = true }
+
+    context "when the phone has no existing association" do
+      it "allows binding to the requesting user" do
+        result = authenticator.after_authenticate(auth_hash, existing_account: user_b)
+
+        expect(result.user.id).to eq(user_b.id)
+        expect(
+          UserAssociatedAccount.find_by(
+            provider_name: "singi_sms_login",
+            provider_uid: phone,
+          ).user_id,
+        ).to eq(user_b.id)
+      end
+
+      it "creates an unassigned association when no existing_account is given (signup flow)" do
+        result = authenticator.after_authenticate(auth_hash)
+
+        expect(result.user).to be_nil
+        expect(
+          UserAssociatedAccount.find_by(
+            provider_name: "singi_sms_login",
+            provider_uid: phone,
+          ).user,
+        ).to be_nil
+      end
+    end
+
+    context "when the phone is already bound to the requesting user" do
+      before do
+        UserAssociatedAccount.create!(
+          user: user_a,
+          provider_name: "singi_sms_login",
+          provider_uid: phone,
+        )
+      end
+
+      it "returns the existing user for a normal login" do
+        result = authenticator.after_authenticate(auth_hash)
+        expect(result.user.id).to eq(user_a.id)
+      end
+
+      it "is idempotent when reconnecting the same user" do
+        result = authenticator.after_authenticate(auth_hash, existing_account: user_a)
+        expect(result.user.id).to eq(user_a.id)
+        expect(
+          UserAssociatedAccount.find_by(
+            provider_name: "singi_sms_login",
+            provider_uid: phone,
+          ).user_id,
+        ).to eq(user_a.id)
+      end
+    end
+
+    context "when the phone is already bound to a different user" do
+      before do
+        UserAssociatedAccount.create!(
+          user: user_a,
+          provider_name: "singi_sms_login",
+          provider_uid: phone,
+        )
+      end
+
+      it "still allows the owner to log in normally" do
+        result = authenticator.after_authenticate(auth_hash)
+        expect(result.user.id).to eq(user_a.id)
+      end
+
+      it "raises Discourse::InvalidAccess when another user tries to bind it (account takeover protection)" do
+        expect {
+          authenticator.after_authenticate(auth_hash, existing_account: user_b)
+        }.to raise_error(Discourse::InvalidAccess, /already bound/)
+      end
+
+      it "does not change the association ownership after a failed reconnect" do
+        expect {
+          authenticator.after_authenticate(auth_hash, existing_account: user_b)
+        }.to raise_error(Discourse::InvalidAccess)
+
+        assoc =
+          UserAssociatedAccount.find_by(
+            provider_name: "singi_sms_login",
+            provider_uid: phone,
+          )
+        expect(assoc.user_id).to eq(user_a.id)
+        expect {
+          authenticator.after_authenticate(auth_hash, existing_account: user_b)
+        }.to raise_error(Discourse::InvalidAccess)
+      end
+    end
+  end
 end

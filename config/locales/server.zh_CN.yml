@@ -20,6 +20,8 @@ zh_CN:
     singi_sms_login_log_retention_days: "当 {{setting:singi_sms_login_log_retention}} 选了 custom 时，这里填具体保留天数。例如填 90 就是保留 90 天。选永久或其他固定时长时此项被忽略。"
 
   singi_sms_login:
+    connect:
+      already_bound: "该手机号（%{phone}）已被其他账号绑定。"
     sign_in:
       title: "手机号登录"
       description: "输入手机号，我们会发送验证码。"
