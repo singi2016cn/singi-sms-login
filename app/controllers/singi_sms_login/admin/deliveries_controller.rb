@@ -68,6 +68,11 @@ module SingiSmsLogin
                   disposition: "attachment"
       end
 
+      def destroy
+        count = SingiSmsLoginDelivery.delete_all
+        render json: { deleted: count }
+      end
+
       private
 
       # Spreadsheet apps evaluate cells starting with these characters as formulas.

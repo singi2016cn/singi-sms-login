@@ -22,7 +22,7 @@ This plugin adds a regular authentication provider that lets users register and 
 - Users can add and verify a real email address later from their account settings.
 - Existing Discourse gates still apply: invitations, approval, second factor authentication, IP bans, and DiscourseConnect.
 - HMAC-hashed verification codes, single-use consumption, attempt limits, and rate limits.
-- Admin-only delivery logs with search, infinite scroll, and CSV export.
+- Admin-only delivery logs with search, infinite scroll, CSV export, and one-click clear-all.
 - Configurable log retention: forever, 1 month, 3 months, 6 months, 1 year, or custom days.
 - No changes to Discourse core code.
 

@@ -1,6 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
+import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import discourseDebounce from "discourse/lib/debounce";
@@ -22,10 +23,14 @@ const PAGE_SIZE = 50;
 const MAX_SEARCH_LENGTH = 30;
 
 export default class SingiSmsLoginDeliveries extends Component {
+  @service dialog;
+  @service toasts;
+
   @tracked logs = [];
   @tracked meta = {};
   @tracked loading = false;
   @tracked loadingMore = false;
+  @tracked clearing = false;
   @tracked searchText = "";
   @tracked selectedStatus = ALL;
   @tracked selectedProvider = ALL;
@@ -244,6 +249,33 @@ export default class SingiSmsLoginDeliveries extends Component {
     window.location.href = this.csvUrl;
   }
 
+  @action
+  clearLogs() {
+    this.dialog.deleteConfirm({
+      message: i18n("singi_sms_login.admin.deliveries.clear_confirm"),
+      didConfirm: async () => {
+        this.clearing = true;
+        try {
+          const result = await ajax("/admin/plugins/singi-sms-login/deliveries", {
+            type: "DELETE",
+          });
+          this.toasts.success({
+            data: {
+              message: i18n("singi_sms_login.admin.deliveries.clear_success", {
+                count: result.deleted,
+              }),
+            },
+          });
+          await this.refresh();
+        } catch (error) {
+          popupAjaxError(error);
+        } finally {
+          this.clearing = false;
+        }
+      },
+    });
+  }
+
   async #fetchDeliveries(cursor) {
     const params = new URLSearchParams(this.requestParams);
     params.set("limit", PAGE_SIZE);
@@ -265,6 +297,12 @@ export default class SingiSmsLoginDeliveries extends Component {
         @titleLabel={{i18n "singi_sms_login.admin.deliveries.title"}}
       >
         <:actions as |actions|>
+          <actions.Danger
+            @action={{this.clearLogs}}
+            @icon="trash-can"
+            @label="singi_sms_login.admin.deliveries.clear"
+            @disabled={{this.clearing}}
+          />
           <actions.Default
             @action={{this.exportCsv}}
             @icon="download"
