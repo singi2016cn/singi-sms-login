@@ -7,10 +7,52 @@ en:
 
   js:
     singi_sms_login:
+      admin:
+        title: "Phone Login"
+        nav:
+          deliveries: "Delivery logs"
+        deliveries:
+          title: "Verification code delivery logs"
+          description: "Search SMS verification code delivery attempts and export them as CSV."
+          export: "Export CSV"
+          clear: "Clear all"
+          clear_confirm: "Are you sure you want to delete all delivery logs? This action cannot be undone."
+          clear_success: "Deleted %{count} delivery log(s)."
+          search_placeholder: "Search phone number"
+          clear_filters: "Clear filters"
+          all_statuses: "All statuses"
+          all_providers: "All providers"
+          table_caption: "SMS verification code delivery attempts"
+          created_at: "Time"
+          phone: "Phone number"
+          status: "Status"
+          provider: "Provider"
+          ip_address: "IP address"
+          user_id: "User ID"
+          error_message: "Error"
+          code: "Verification code"
+          empty: "No delivery logs found."
+          no_results: "No delivery logs match these filters."
+          statuses:
+            success: "Success"
+            failed: "Failed"
+            rate_limited: "Rate limited"
+            invalid_phone: "Invalid phone"
+          providers:
+            aliyun: "Aliyun"
+            tencent: "Tencent Cloud"
+            test: "Test (local)"
       countries:
         "86": "+86"
         "852": "+852"
         "853": "+853"
+      log_retention:
+        forever: "Forever"
+        one_month: "1 month"
+        three_months: "3 months"
+        six_months: "6 months"
+        one_year: "1 year"
+        custom: "Custom days"
       sign_in:
         title: "Sign in with phone"
         description: "Enter your phone number. We will send you a verification code."
@@ -30,5 +72,6 @@ en:
 
     login:
       singi_sms_login:
+        name: "Phone"
         title: "Sign in with phone"
         sr_title: "Sign in with phone"

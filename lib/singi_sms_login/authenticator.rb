@@ -18,6 +18,8 @@ module SingiSmsLogin
 
     def required_settings
       case SiteSetting.singi_sms_login_provider
+      when "test"
+        []
       when "tencent"
         %i[
           singi_sms_login_tencent_sdk_app_id

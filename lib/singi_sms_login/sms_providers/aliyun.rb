@@ -10,6 +10,7 @@ module SingiSmsLogin
         @uri = URI(ENDPOINT)
         params = {
           "Action" => "SendSms",
+          "Format" => "JSON",
           "Version" => "2017-05-25",
           "RegionId" => REGION,
           "PhoneNumbers" => phone.e164,

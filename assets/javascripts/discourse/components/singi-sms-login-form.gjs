@@ -37,6 +37,7 @@ export default class SingiSmsLoginForm extends Component {
   @tracked verifying = false;
   @tracked countdown = 0;
   @tracked error = "";
+  @tracked formApi;
 
   formData = { countryCode: "86", phone: "", code: "" };
   #timer;
@@ -58,10 +59,18 @@ export default class SingiSmsLoginForm extends Component {
   }
 
   @action
+  registerFormApi(api) {
+    this.formApi = api;
+  }
+
+  @action
   async sendCode() {
     this.error = "";
 
-    if (!/^\d{6,15}$/.test(this.formData.phone)) {
+    const phone = this.formApi?.get("phone");
+    const countryCode = this.formApi?.get("countryCode") ?? "86";
+
+    if (!/^\d{6,15}$/.test(phone ?? "")) {
       this.error = i18n("js.singi_sms_login.errors.invalid_phone");
       return;
     }
@@ -72,8 +81,8 @@ export default class SingiSmsLoginForm extends Component {
       ajax("/singi-sms-login-api/code", {
         type: "POST",
         data: {
-          country_code: this.formData.countryCode,
-          phone: this.formData.phone,
+          country_code: countryCode,
+          phone,
         },
       });
 
@@ -99,10 +108,12 @@ export default class SingiSmsLoginForm extends Component {
   }
 
   @action
-  async submit() {
+  async submit(data) {
     this.error = "";
 
-    if (!/^\d{6}$/.test(this.formData.code)) {
+    const code = data?.code;
+
+    if (!/^\d{6}$/.test(code ?? "")) {
       this.error = i18n("js.singi_sms_login.errors.invalid_code");
       return;
     }
@@ -113,9 +124,9 @@ export default class SingiSmsLoginForm extends Component {
       const result = await ajax("/singi-sms-login-api/verify", {
         type: "POST",
         data: {
-          country_code: this.formData.countryCode,
-          phone: this.formData.phone,
-          code: this.formData.code,
+          country_code: data?.countryCode ?? "86",
+          phone: data?.phone,
+          code,
         },
       });
       window.location.assign(result.redirect);
@@ -164,6 +175,7 @@ export default class SingiSmsLoginForm extends Component {
       <Form
         class="singi-sms-login-form__form"
         @data={{this.formData}}
+        @onRegisterApi={{this.registerFormApi}}
         @onSubmit={{this.submit}}
         as |form|
       >

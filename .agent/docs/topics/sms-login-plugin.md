@@ -1,43 +1,43 @@
-# Community announcement draft: singi-sms-login
+# 社区发布帖草稿：singi-sms-login
 
-This file contains a ready-to-post draft for meta.discourse.org. Replace the placeholders before publishing.
+本文件是 ready-to-post 草稿，发布前替换占位符。
 
-## Title
+## 标题
 
-Plugin: Phone number + SMS code login for Discourse (`singi-sms-login`)
+插件：Discourse 手机号 + 短信验证码登录（`singi-sms-login`）
 
-## Body
+## 正文
 
-Hi everyone,
+大家好，
 
-I would like to share a plugin I am building called **singi-sms-login**. It adds phone number + SMS verification code registration and login to Discourse as an optional login method.
+我分享一个正在开发的 Discourse 插件 **singi-sms-login**，它为 Discourse 增加手机号 + 短信验证码注册和登录，作为可选的登录方式。
 
-This is not a replacement for Discourse’s built-in email/password authentication. It is implemented as a regular authentication provider, so it behaves like the existing GitHub, Google, or other provider buttons.
+它不会替换 Discourse 内置的邮箱/密码认证，而是作为普通的认证 provider 接入，行为和现有的 GitHub、Google 等登录按钮完全一致。
 
-### What it does
+### 功能概览
 
-- Lets users sign up or log in with a phone number and an SMS code.
-- Keeps email/password login enabled if you want it.
-- Works as a normal provider button on the login and signup pages.
-- Uses Discourse’s standard authentication callback chain, so invitation-only settings, user approval, second factor authentication, IP bans, and DiscourseConnect provider flows still apply.
-- Supports mainland China `+86`, Hong Kong `+852`, and Macau `+853` numbers, with a country registry that can be extended to more regions.
-- Supports Aliyun SMS and Tencent Cloud SMS through a common adapter interface.
-- Stores phone numbers as associated account identifiers, not as public profile fields.
-- Uses virtual email addresses on the reserved `.invalid` TLD, so Discourse does not try to deliver mail to them.
+- 用户可以用手机号 + 短信验证码注册或登录。
+- 保留邮箱/密码登录，可同时使用。
+- 在登录页和注册页以 provider 按钮形式出现。
+- 走 Discourse 标准认证回调链，邀请制、用户审批、二步验证、IP 封禁、DiscourseConnect 等核心门禁全部继续生效。
+- 支持中国大陆 `+86`、香港 `+852`、澳门 `+853` 号码，国家注册表可扩展更多地区。
+- 通过统一 adapter 接口支持阿里云短信和腾讯云短信。
+- 手机号作为关联账号标识符存储，不暴露在用户公开资料中。
+- 使用保留的 `.invalid` 顶级域生成虚拟邮箱，Discourse 不会向这些地址投递邮件。
 
-### How the login flow works
+### 登录流程
 
-1. The user clicks the phone login button, just like any other provider button.
-2. They enter their phone number and request a code.
-3. They enter the SMS code.
-4. The plugin verifies the code and hands the verified identity to Discourse’s OmniAuth callback.
-5. Discourse either logs the user in or takes them through the normal account completion flow.
+1. 用户在登录页点击手机号登录按钮，和点击其他 provider 按钮一样。
+2. 输入手机号，点击发送验证码。
+3. 输入收到的短信验证码。
+4. 插件验证验证码，把已验证身份交给 Discourse 的 OmniAuth 回调。
+5. Discourse 直接登录用户，或引导新用户完成正常的账号补全流程。
 
-If local login is disabled and this is the only external login provider, Discourse’s default behavior will send users straight to the phone login page.
+如果本地登录关闭且只启用了这一个外部 provider，Discourse 会自动把用户跳转到手机号登录页。
 
-### Virtual email addresses
+### 虚拟邮箱
 
-Discourse still requires an email address for every user account. This plugin generates one from the normalized phone number:
+Discourse 要求每个账号都有邮箱地址。本插件根据规范化后的手机号自动生成：
 
 ```text
 +8613800138000 -> 8613800138000@sms.invalid
@@ -45,80 +45,102 @@ Discourse still requires an email address for every user account. This plugin ge
 +85366123456   -> 85366123456@sms.invalid
 ```
 
-The `.invalid` TLD is reserved and Discourse does not deliver email to it. Users who want email notifications or password recovery can add and verify a real email address later from their account settings. The plugin does not force them to do so during signup.
+`.invalid` 是 IANA 保留的顶级域，Discourse 不会向它投递邮件。用户注册后可以在账号设置中自行绑定并验证真实邮箱，用于接收通知或找回密码——插件不强制要求。
 
-### Settings
+### 设置项
 
-After installing the plugin, enable it in **Admin → Settings → Login**, then configure the provider you use.
+安装后在 **后台 → 设置 → 登录** 中启用，并配置服务商。
 
-Main settings:
+主要设置：
 
-| Setting | Description |
+| 设置项 | 说明 |
 | --- | --- |
-| `singi_sms_login_enabled` | Enables the plugin and login button |
-| `singi_sms_login_button_title` | Button label shown on the login page |
-| `singi_sms_login_provider` | `aliyun` or `tencent` |
-| `singi_sms_login_aliyun_access_key` | Aliyun AccessKey ID |
-| `singi_sms_login_aliyun_access_secret` | Aliyun AccessKey secret |
-| `singi_sms_login_aliyun_sign_name` | Aliyun SMS signature |
-| `singi_sms_login_aliyun_template_code` | Aliyun SMS template code |
-| `singi_sms_login_tencent_sdk_app_id` | Tencent Cloud SMS SDK AppId |
-| `singi_sms_login_tencent_secret_id` | Tencent SecretId |
-| `singi_sms_login_tencent_secret_key` | Tencent SecretKey |
-| `singi_sms_login_tencent_sign_name` | Tencent SMS signature |
-| `singi_sms_login_tencent_template_id` | Tencent SMS template ID |
-| `singi_sms_login_code_ttl_minutes` | Code lifetime, default 5 minutes |
-| `singi_sms_login_resend_seconds` | Resend cooldown, default 60 seconds |
-| `singi_sms_login_max_attempts` | Maximum failed attempts, default 5 |
-| `singi_sms_login_allow_connect_existing_user` | Whether a logged-in user may connect a phone number |
+| `singi_sms_login_enabled` | 启用插件和登录按钮 |
+| `singi_sms_login_button_title` | 登录按钮显示的文字 |
+| `singi_sms_login_provider` | `aliyun`、`tencent` 或 `test` |
+| `singi_sms_login_aliyun_access_key` | 阿里云 AccessKey ID |
+| `singi_sms_login_aliyun_access_secret` | 阿里云 AccessKey Secret |
+| `singi_sms_login_aliyun_sign_name` | 阿里云短信签名 |
+| `singi_sms_login_aliyun_template_code` | 阿里云短信模板 CODE |
+| `singi_sms_login_tencent_sdk_app_id` | 腾讯云短信 SDK AppId |
+| `singi_sms_login_tencent_secret_id` | 腾讯云 SecretId |
+| `singi_sms_login_tencent_secret_key` | 腾讯云 SecretKey |
+| `singi_sms_login_tencent_sign_name` | 腾讯云短信签名 |
+| `singi_sms_login_tencent_template_id` | 腾讯云短信模板 ID |
+| `singi_sms_login_code_ttl_minutes` | 验证码有效期，默认 5 分钟 |
+| `singi_sms_login_resend_seconds` | 重发冷却，默认 60 秒 |
+| `singi_sms_login_max_attempts` | 最大错误尝试次数，默认 5 |
+| `singi_sms_login_allow_connect_existing_user` | 是否允许已登录用户绑定手机号到现有账号 |
+| `singi_sms_login_log_retention` | 发送记录保留策略：永久、1/3/6 个月、1 年或自定义 |
+| `singi_sms_login_log_retention_days` | 自定义保留天数（当策略为 custom 时） |
 
-API credentials are marked as secrets and are not sent to the browser.
+API 密钥均标记为 secret，不会下发到浏览器。
 
-### Installation
+### 安装
 
-Install the plugin normally:
+在 Discourse Docker 安装中，编辑 `containers/app.yml`，在 `hooks` 的 `after_code` 块中加入：
+
+```yaml
+hooks:
+  after_code:
+    - exec:
+        cd: $home/plugins
+        cmd:
+          - git clone https://github.com/singi2016cn/singi-sms-login.git
+```
+
+然后重建容器：
 
 ```bash
 cd /var/discourse
-./launcher enter app
-cd plugins
-git clone https://github.com/singi2016cn/singi-sms-login.git singi-sms-login
-exit
 ./launcher rebuild app
 ```
 
-Then enable `singi_sms_login_enabled` in the admin settings and configure your SMS provider.
+安装完成后在后台设置中启用 `singi_sms_login_enabled` 并配置短信服务商。
 
-### Usage notes
+### 使用注意
 
-- Use a real SMS signature and template approved by your provider.
-- Rate limits are applied per phone number, per IP, and globally to prevent abuse and unexpected SMS costs.
-- Codes are stored as HMAC hashes, not plaintext.
-- Codes expire and are consumed after a successful verification.
-- By default, users cannot take over an existing account just by entering its phone number. Account connection is disabled unless explicitly enabled by the administrator.
-- If your site uses `allowed_email_domains`, add `sms.invalid` to the allowlist.
-- If you disable the plugin, the login button and plugin routes disappear, but existing associated accounts are preserved.
+- 请使用短信服务商审核通过的签名和模板。
+- 限流按手机号、IP 和全站三级执行，防止滥用和意外短信费用。
+- 验证码只存储 HMAC 哈希，不存储明文。
+- 验证码到期自动失效，验证成功后一次性消费。
+- 默认禁止通过输入手机号接管已有账号；如需开放，显式开启绑定设置。
+- 如果站点设置了 `allowed_email_domains`，请把 `sms.invalid` 加入白名单。
+- 关闭插件后登录按钮和路由失效，但已有的关联账号数据保留。
 
-### Known limitations
+### 已知限制
 
-- A virtual `.invalid` email address cannot receive email, so email-based password recovery will not work until the user adds a real email address.
-- Phone numbers can be recycled by carriers. If you are concerned about account takeover, require users to add a real email address or keep another login method enabled.
-- This plugin does not provide legal identity verification. Local regulations may require additional checks.
-- Only Aliyun and Tencent Cloud are supported in the first version. The provider layer is abstracted so more providers can be added.
+- 虚拟 `.invalid` 邮箱无法接收邮件，用户需要先绑定真实邮箱才能使用邮件找回密码。
+- 手机号可能被运营商回收；如担心账号接管，建议要求用户绑定真实邮箱或保留其他登录方式。
+- 本插件不提供法律意义上的实名认证，当地法规可能要求额外校验。
+- 第一版只支持阿里云和腾讯云，provider 层已抽象，后续可扩展更多服务商。
 
-### Feedback
+### v1.1.0：发送记录和 test 服务商
 
-Feedback and pull requests are welcome, especially around additional providers, more country formats, and account recovery flows.
+**发送记录** — 管理员可在 **后台 → 插件 → 手机号登录 → 发送记录** 查看每一次验证码发送请求。每条记录显示完整手机号、短信服务商、状态（`success` / `failed` / `rate_limited` / `invalid_phone`）、IP 地址、用户 ID（如果用户已登录）以及网关返回的错误信息。支持关键词搜索、状态/服务商/日期筛选、无限滚动和 CSV 导出。日志保留策略可配置，每日定时任务自动清理旧记录。所有手机号完整存储和显示，不脱敏。
+
+**test 服务商** — 内置的 `test` 服务商把验证码写入 Rails 日志而不发送真实短信。在本地或 staging 环境不需要阿里云/腾讯云凭据就能完整走通注册和登录流程：
+
+```yaml
+singi_sms_login_provider: test
+```
+
+```bash
+tail -f log/development.log | grep "SingiSmsLogin test code"
+```
+
+### 反馈
+
+欢迎提 issue 和 PR，特别是新服务商接入、更多国家号码格式、账号找回流程等方面的建议。
 
 https://github.com/singi2016cn/singi-sms-login
 
-## Checklist before posting
+## 发帖前清单
 
 ```text
-[ ] Replace <PLUGIN_REPOSITORY_URL>
-[ ] Add a real repository URL in plugin.rb
-[ ] Add meta_topic_id to plugin.rb after posting
-[ ] Confirm screenshots of the login button and settings page
-[ ] Confirm final provider list
-[ ] Decide whether to include a Chinese translation in the topic
+[ ] 替换 <PLUGIN_REPOSITORY_URL>
+[ ] 在 plugin.rb 中填写真实仓库地址
+[ ] 发帖后把 meta_topic_id 写入 plugin.rb
+[ ] 准备登录按钮、设置页、发送记录页的截图
+[ ] 确认最终的服务商列表
 ```

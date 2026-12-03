@@ -2,7 +2,7 @@
 
 Discourse 手机号 + 短信验证码登录插件。
 
-版本：`1.0.6`  
+版本：`1.1.0`  
 要求 Discourse：`3.5.0+`  
 仓库：<https://github.com/singi2016cn/singi-sms-login>  
 社区主题：<https://meta.discourse.org/t/418719>
@@ -23,6 +23,8 @@ Discourse 手机号 + 短信验证码登录插件。
 - 用户可在账号设置中自行绑定并验证真实邮箱。
 - Discourse 原有门禁继续生效：邀请制、用户审批、二步验证、IP 封禁、DiscourseConnect。
 - 验证码使用 HMAC 哈希存储，单次消费，带尝试次数限制和限流。
+- 管理员可查看发送记录，支持搜索、无限滚动、CSV 导出和一键清除全部。
+- 日志保留策略可配置：永久、1 个月、3 个月、6 个月、1 年或自定义天数。
 - 不修改 Discourse core 代码。
 
 ## 安装
@@ -76,7 +78,7 @@ Discourse 要求每个账号都有邮箱地址。本插件会根据规范化后�
 | --- | --- |
 | `singi_sms_login_enabled` | 启用插件和登录按钮。 |
 | `singi_sms_login_button_title` | 登录按钮标题。 |
-| `singi_sms_login_provider` | 短信服务商：`aliyun` 或 `tencent`。 |
+| `singi_sms_login_provider` | 短信服务商：`aliyun`、`tencent` 或 `test`。`test` 只把验证码写入日志，不发送短信。 |
 | `singi_sms_login_aliyun_access_key` | 阿里云 AccessKey ID。 |
 | `singi_sms_login_aliyun_access_secret` | 阿里云 AccessKey Secret。 |
 | `singi_sms_login_aliyun_sign_name` | 阿里云短信签名。 |
@@ -90,12 +92,15 @@ Discourse 要求每个账号都有邮箱地址。本插件会根据规范化后�
 | `singi_sms_login_resend_seconds` | 重新发送冷却时间，单位秒。默认 `60`。 |
 | `singi_sms_login_max_attempts` | 验证码作废前的错误尝试次数。默认 `5`。 |
 | `singi_sms_login_allow_connect_existing_user` | 是否允许已登录用户把手机号绑定到现有账号。为防止账号接管，建议保持关闭。 |
+| `singi_sms_login_log_retention` | 日志保留策略：`forever`、`one_month`、`three_months`、`six_months`、`one_year` 或 `custom`。 |
+| `singi_sms_login_log_retention_days` | 当保留策略为 `custom` 时的保留天数。 |
 
 API 密钥均标记为 secret，不会下发到浏览器。
 
 ## 使用注意事项
 
 - 请使用短信服务商审核通过的签名和模板。
+- 本地测试完整注册和登录流程时，把 `singi_sms_login_provider` 设为 `test`。验证码会写入 Rails 日志，不会发送短信。
 - 验证码只存储 HMAC 哈希，不存储明文。
 - 验证码在 `singi_sms_login_code_ttl_minutes` 分钟后过期。
 - 验证码验证成功后会被单次消费。
@@ -104,12 +109,26 @@ API 密钥均标记为 secret，不会下发到浏览器。
 - 如果站点启用了 `allowed_email_domains`，请加入 `sms.invalid`。
 - 关闭插件后，登录按钮和插件路由会失效；已有的关联账号数据会保留。
 
+## 发送记录
+
+管理员可在 **后台 → 插件 → 手机号登录 → 发送记录** 中查看验证码发送尝试。
+
+页面支持：
+
+- 手机号搜索。
+- 状态和服务商筛选。
+- 下拉无限滚动加载。
+- CSV 导出。
+- 完整手机号、IP 地址、错误信息和用户 ID，仅管理员可见。
+
+日志会按 `singi_sms_login_log_retention` 配置每天自动清理。
+
 ## 限制
 
 - 虚拟 `.invalid` 邮箱无法接收邮件。用户添加真实邮箱前，无法通过邮件找回密码。
 - 手机号可能被运营商回收。如果担心账号接管，建议要求用户绑定真实邮箱，或保留其他登录方式。
 - 本插件不提供法律意义上的实名认证。当地法规可能要求额外校验。
-- 当前版本只支持阿里云和腾讯云。服务商层已抽象，后续可扩展更多服务商。
+- 真实发送支持阿里云和腾讯云。内置的 `test` 服务商只记录验证码，用于本地测试。服务商层已抽象，后续可扩展更多服务商。
 
 ## 开发
 

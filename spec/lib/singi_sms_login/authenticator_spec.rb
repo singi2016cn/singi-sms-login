@@ -31,6 +31,13 @@ RSpec.describe SingiSmsLogin::Authenticator do
         :singi_sms_login_tencent_secret_key,
       )
     end
+
+    it "requires no credentials for the test provider" do
+      SiteSetting.singi_sms_login_provider = "test"
+
+      expect(authenticator.required_settings).to eq([])
+      expect(authenticator).to be_configured
+    end
   end
 
   describe "account matching" do
