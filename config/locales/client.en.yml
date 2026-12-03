@@ -64,6 +64,10 @@ en:
         code_sent: "Verification code sent."
         submit: "Sign in or sign up"
         other_methods: "Use another sign-in method"
+      connect:
+        title: "Bind phone number"
+        description: "Enter your phone number to bind it to your account."
+        submit: "Bind phone"
       errors:
         invalid_phone: "Enter a valid phone number."
         rate_limited: "Too many requests. Try again in %{seconds} seconds."

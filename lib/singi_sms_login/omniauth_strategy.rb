@@ -12,7 +12,10 @@ module SingiSmsLogin
     option :email_domain, PhoneNumber::VIRTUAL_EMAIL_DOMAIN
 
     def request_phase
-      redirect "/singi-sms-login"
+      query = {}
+      query[:reconnect] = "true" if request.params["reconnect"].present?
+      query[:origin] = request.params["origin"] if request.params["origin"].present?
+      redirect query.empty? ? "/singi-sms-login" : "/singi-sms-login?#{query.to_query}"
     end
 
     def callback_phase

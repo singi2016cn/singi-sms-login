@@ -27,7 +27,6 @@ register_asset "stylesheets/admin/singi-sms-login-deliveries.scss", :admin
 
 auth_provider(
   authenticator: SingiSmsLogin::Authenticator.new,
-  custom_url: "/singi-sms-login",
   icon: "mobile-screen-button",
   title_setting: "singi_sms_login_button_title",
 )

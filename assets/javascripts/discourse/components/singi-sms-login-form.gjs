@@ -31,6 +31,7 @@ function errorMessage(error) {
 
 export default class SingiSmsLoginForm extends Component {
   @service a11y;
+  @service router;
   @service siteSettings;
 
   @tracked sending = false;
@@ -41,6 +42,10 @@ export default class SingiSmsLoginForm extends Component {
 
   formData = { countryCode: "86", phone: "", code: "" };
   #timer;
+
+  get isReconnecting() {
+    return this.router.currentRoute?.queryParams?.reconnect === "true";
+  }
 
   willDestroy() {
     clearInterval(this.#timer);
@@ -158,10 +163,18 @@ export default class SingiSmsLoginForm extends Component {
           {{dIcon "mobile-screen-button"}}
         </span>
         <h1 class="singi-sms-login-form__title" id="singi-sms-login-title">
-          {{i18n "js.singi_sms_login.sign_in.title"}}
+          {{#if this.isReconnecting}}
+            {{i18n "js.singi_sms_login.connect.title"}}
+          {{else}}
+            {{i18n "js.singi_sms_login.sign_in.title"}}
+          {{/if}}
         </h1>
         <p class="singi-sms-login-form__description">
-          {{i18n "js.singi_sms_login.sign_in.description"}}
+          {{#if this.isReconnecting}}
+            {{i18n "js.singi_sms_login.connect.description"}}
+          {{else}}
+            {{i18n "js.singi_sms_login.sign_in.description"}}
+          {{/if}}
         </p>
       </header>
 
@@ -264,19 +277,29 @@ export default class SingiSmsLoginForm extends Component {
         />
 
         <form.Actions>
-          <form.Submit
-            class="btn-large btn-primary singi-sms-login-form__submit"
-            @disabled={{this.verifying}}
-            @label="js.singi_sms_login.sign_in.submit"
-          />
+          {{#if this.isReconnecting}}
+            <form.Submit
+              class="btn-large btn-primary singi-sms-login-form__submit"
+              @disabled={{this.verifying}}
+              @label="js.singi_sms_login.connect.submit"
+            />
+          {{else}}
+            <form.Submit
+              class="btn-large btn-primary singi-sms-login-form__submit"
+              @disabled={{this.verifying}}
+              @label="js.singi_sms_login.sign_in.submit"
+            />
+          {{/if}}
         </form.Actions>
       </Form>
 
-      <div class="singi-sms-login-form__footer">
-        <LinkTo class="singi-sms-login-form__alt-link" @route="login">
-          {{i18n "js.singi_sms_login.sign_in.other_methods"}}
-        </LinkTo>
-      </div>
+      {{#unless this.isReconnecting}}
+        <div class="singi-sms-login-form__footer">
+          <LinkTo class="singi-sms-login-form__alt-link" @route="login">
+            {{i18n "js.singi_sms_login.sign_in.other_methods"}}
+          </LinkTo>
+        </div>
+      {{/unless}}
     </section>
   </template>
 }

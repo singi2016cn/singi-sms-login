@@ -64,6 +64,10 @@ zh_CN:
         code_sent: "验证码已发送。"
         submit: "登录或注册"
         other_methods: "使用其他登录方式"
+      connect:
+        title: "绑定手机号"
+        description: "输入手机号，将其绑定到当前账号。"
+        submit: "绑定手机号"
       errors:
         invalid_phone: "请输入正确的手机号。"
         rate_limited: "操作过于频繁，请在 %{seconds} 秒后重试。"
