@@ -51,12 +51,12 @@ RSpec.describe SingiSmsLogin::Admin::DeliveriesController do
       expect(delivery["ip_address"]).to eq("192.0.2.10")
     end
 
-    it "hides the endpoint from non-admin users" do
+    it "denies non-admin users" do
       sign_in(user)
 
       get "/admin/plugins/singi-sms-login/deliveries.json"
 
-      expect(response.status).to eq(404)
+      expect(response.status).to eq(403)
     end
 
     it "filters by phone and status" do
@@ -153,12 +153,12 @@ RSpec.describe SingiSmsLogin::Admin::DeliveriesController do
       expect(response.body).to include("provider timeout")
     end
 
-    it "hides the export from non-admin users" do
+    it "denies export for non-admin users" do
       sign_in(user)
 
       get "/admin/plugins/singi-sms-login/deliveries/export"
 
-      expect(response.status).to eq(404)
+      expect(response.status).to eq(403)
     end
   end
 end
