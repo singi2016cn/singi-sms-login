@@ -78,7 +78,7 @@ Discourse 要求每个账号都有邮箱地址。本插件会根据规范化后�
 | --- | --- |
 | `singi_sms_login_enabled` | 启用插件和登录按钮。 |
 | `singi_sms_login_button_title` | 登录按钮标题。 |
-| `singi_sms_login_provider` | 短信服务商：`aliyun` 或 `tencent`。 |
+| `singi_sms_login_provider` | 短信服务商：`aliyun`、`tencent` 或 `test`。`test` 只把验证码写入日志，不发送短信。 |
 | `singi_sms_login_aliyun_access_key` | 阿里云 AccessKey ID。 |
 | `singi_sms_login_aliyun_access_secret` | 阿里云 AccessKey Secret。 |
 | `singi_sms_login_aliyun_sign_name` | 阿里云短信签名。 |
@@ -100,6 +100,7 @@ API 密钥均标记为 secret，不会下发到浏览器。
 ## 使用注意事项
 
 - 请使用短信服务商审核通过的签名和模板。
+- 本地测试完整注册和登录流程时，把 `singi_sms_login_provider` 设为 `test`。验证码会写入 Rails 日志，不会发送短信。
 - 验证码只存储 HMAC 哈希，不存储明文。
 - 验证码在 `singi_sms_login_code_ttl_minutes` 分钟后过期。
 - 验证码验证成功后会被单次消费。
@@ -118,7 +119,7 @@ API 密钥均标记为 secret，不会下发到浏览器。
 - 状态和服务商筛选。
 - 下拉无限滚动加载。
 - CSV 导出。
-- 脱敏手机号、IP 地址、错误信息和用户 ID，仅管理员可见。
+- 完整手机号、IP 地址、错误信息和用户 ID，仅管理员可见。
 
 日志会按 `singi_sms_login_log_retention` 配置每天自动清理。
 
@@ -127,7 +128,7 @@ API 密钥均标记为 secret，不会下发到浏览器。
 - 虚拟 `.invalid` 邮箱无法接收邮件。用户添加真实邮箱前，无法通过邮件找回密码。
 - 手机号可能被运营商回收。如果担心账号接管，建议要求用户绑定真实邮箱，或保留其他登录方式。
 - 本插件不提供法律意义上的实名认证。当地法规可能要求额外校验。
-- 当前版本只支持阿里云和腾讯云。服务商层已抽象，后续可扩展更多服务商。
+- 真实发送支持阿里云和腾讯云。内置的 `test` 服务商只记录验证码，用于本地测试。服务商层已抽象，后续可扩展更多服务商。
 
 ## 开发
 

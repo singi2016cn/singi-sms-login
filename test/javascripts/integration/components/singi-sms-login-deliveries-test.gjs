@@ -12,7 +12,7 @@ function delivery(overrides = {}) {
   return {
     id: 1,
     created_at: "2026-12-02T10:00:00.000Z",
-    masked_phone: "+8613*****8000",
+    phone: "+8613800138000",
     country_code: "86",
     provider: "aliyun",
     status: "success",
@@ -55,7 +55,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
       .exists({ count: 1 }, "one delivery is rendered");
     assert
       .dom(".singi-sms-login-deliveries__table tbody tr td:nth-child(2)")
-      .hasText("+8613*****8000", "the phone number is masked");
+      .hasText("+8613800138000", "the phone number is displayed in full");
     assert
       .dom(".singi-sms-login-deliveries__status.--success")
       .hasText("Success");
@@ -93,7 +93,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
     await render(<template><SingiSmsLoginDeliveries /></template>);
 
     this.payload = {
-      deliveries: [delivery({ id: 1, masked_phone: "+8613*****1111" })],
+      deliveries: [delivery({ id: 1, phone: "+8613800138001" })],
       meta: { has_more: false, next_cursor: null },
     };
 

@@ -38,7 +38,7 @@ module SingiSmsLogin
             rows << %w[
               id
               created_at
-              masked_phone
+              phone
               country_code
               provider
               status
@@ -51,7 +51,7 @@ module SingiSmsLogin
               rows << [
                 log.id,
                 log.created_at.iso8601,
-                log.masked_phone,
+                log.phone,
                 log.country_code,
                 log.provider,
                 log.status,

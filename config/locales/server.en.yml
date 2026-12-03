@@ -2,7 +2,7 @@ en:
   site_settings:
     singi_sms_login_enabled: "Enable phone number login as an additional authentication provider."
     singi_sms_login_button_title: "Optional login button label. Leave blank to follow the site language."
-    singi_sms_login_provider: "The SMS provider used to deliver verification codes."
+    singi_sms_login_provider: "The SMS provider used to deliver verification codes. Choose test to log codes instead of sending SMS."
     singi_sms_login_aliyun_access_key: "Aliyun AccessKey ID. Only used when {{setting:singi_sms_login_provider}} is aliyun."
     singi_sms_login_aliyun_access_secret: "Aliyun AccessKey secret. Only used when {{setting:singi_sms_login_provider}} is aliyun."
     singi_sms_login_aliyun_sign_name: "Aliyun SMS signature. Only used when {{setting:singi_sms_login_provider}} is aliyun."

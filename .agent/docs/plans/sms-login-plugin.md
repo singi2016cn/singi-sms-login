@@ -441,6 +441,7 @@ SingiSmsLogin::SmsProviders::Base#send_code(phone:, code:, country:)
 - 发码链路记录 `success`、`failed`、`rate_limited`、`invalid_phone` 四类事件。
 - 新增保留期设置：永久、1 个月、3 个月、6 个月、1 年、自定义天数；每日定时任务按配置清理旧日志。
 - 管理员可在 Admin → Plugins → Phone Login → Delivery logs 查看记录，支持搜索、状态/服务商/日期筛选、无限滚动和 CSV 导出。
-- API 与 CSV 中的手机号均脱敏；IP 地址仅管理员可见且不脱敏。
+- API 与 CSV 返回完整手机号；IP 地址仅管理员可见。
+- 新增 `test` 服务商，验证码写入 Rails 日志而不发送短信，便于本地走通注册登录流程。
 - CSV 导出为管理员 GET 路由，直接下载文件。
 - 验证：`bin/rspec plugins/singi-sms-login/spec --tag '~type:system'` 全绿；`bin/lint --fix plugins/singi-sms-login` 通过。

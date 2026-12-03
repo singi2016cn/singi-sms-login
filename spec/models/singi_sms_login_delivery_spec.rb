@@ -54,26 +54,6 @@ RSpec.describe SingiSmsLoginDelivery do
     end
   end
 
-  describe "#masked_phone" do
-    it "masks a valid E.164 phone number" do
-      delivery = create_delivery(phone: "+8613800138000", country_code: "86")
-
-      expect(delivery.masked_phone).to eq("+8613*****8000")
-    end
-
-    it "masks a raw invalid phone number" do
-      delivery = create_delivery(phone: "12345", status: "invalid_phone")
-
-      expect(delivery.masked_phone).to eq("+12***")
-    end
-
-    it "does not expose non-numeric input" do
-      delivery = create_delivery(phone: "not-a-phone", status: "invalid_phone")
-
-      expect(delivery.masked_phone).to eq("***")
-    end
-  end
-
   describe "filters" do
     it "filters by phone, status and provider" do
       create_delivery

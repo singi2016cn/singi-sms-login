@@ -2,7 +2,7 @@
 
 class SingiSmsLoginDeliverySerializer < ApplicationSerializer
   attributes :id,
-             :masked_phone,
+             :phone,
              :country_code,
              :provider,
              :status,

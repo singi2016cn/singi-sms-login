@@ -40,14 +40,14 @@ RSpec.describe SingiSmsLogin::Admin::DeliveriesController do
       expect(response.parsed_body["deliveries"].length).to eq(2)
     end
 
-    it "masks phone numbers and does not expose the raw phone" do
+    it "returns the full phone number" do
       sign_in(admin)
 
       get "/admin/plugins/singi-sms-login/deliveries.json"
 
       delivery = response.parsed_body["deliveries"].last
-      expect(delivery["masked_phone"]).to eq("+8613*****8000")
-      expect(delivery).not_to have_key("phone")
+      expect(delivery["phone"]).to eq("+8613800138000")
+      expect(delivery).not_to have_key("masked_phone")
       expect(delivery["ip_address"]).to eq("192.0.2.10")
     end
 
@@ -136,7 +136,7 @@ RSpec.describe SingiSmsLogin::Admin::DeliveriesController do
   end
 
   describe "#export" do
-    it "exports matching logs as CSV with masked phone numbers" do
+    it "exports matching logs as CSV with full phone numbers" do
       sign_in(admin)
 
       get "/admin/plugins/singi-sms-login/deliveries/export",
@@ -148,9 +148,8 @@ RSpec.describe SingiSmsLogin::Admin::DeliveriesController do
           }
 
       expect(response.status).to eq(200)
-      expect(response.body).to include("masked_phone")
-      expect(response.body).to include("+85291**4567")
-      expect(response.body).not_to include("+85291234567")
+      expect(response.body).to include("phone")
+      expect(response.body).to include("+85291234567")
       expect(response.body).to include("provider timeout")
     end
 

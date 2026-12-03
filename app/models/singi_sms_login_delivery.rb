@@ -38,23 +38,7 @@ class SingiSmsLoginDelivery < ActiveRecord::Base
     where("created_at < ?", days.days.ago).delete_all
   end
 
-  def masked_phone
-    return phone if provider == "test"
-
-    SingiSmsLogin::PhoneNumber.parse(phone).masked
-  rescue SingiSmsLogin::PhoneNumber::InvalidNumber
-    self.class.mask_raw_phone(phone)
-  end
-
   def display_code
     return code if provider == "test"
-  end
-
-  def self.mask_raw_phone(value)
-    digits = value.to_s.delete("^0-9")
-    return "***" if digits.blank?
-    return "+#{digits.first(2)}***" if digits.length <= 6
-
-    "+#{digits.first(2)}#{"*" * (digits.length - 6)}#{digits.last(4)}"
   end
 end

@@ -344,9 +344,7 @@ export default class SingiSmsLoginDeliveries extends Component {
                     <td class="d-table__cell --time">{{dFormatDate
                         delivery.created_at
                       }}</td>
-                    <td
-                      class="d-table__cell --phone"
-                    >{{delivery.masked_phone}}</td>
+                    <td class="d-table__cell --phone">{{delivery.phone}}</td>
                     <td class="d-table__cell --status">
                       <span
                         class="singi-sms-login-deliveries__status --{{delivery.status}}"
