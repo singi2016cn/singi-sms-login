@@ -5,8 +5,8 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import discourseDebounce from "discourse/lib/debounce";
 import { INPUT_DELAY } from "discourse/lib/environment";
-import DCopyButton from "discourse/ui-kit/d-copy-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
+import DCopyButton from "discourse/ui-kit/d-copy-button";
 import DDateTimeInputRange from "discourse/ui-kit/d-date-time-input-range";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import DFilterControls from "discourse/ui-kit/d-filter-controls";
@@ -267,7 +267,7 @@ export default class SingiSmsLoginDeliveries extends Component {
         <:actions as |actions|>
           <actions.Default
             @action={{this.exportCsv}}
-            @icon="file-arrow-down"
+            @icon="download"
             @label="singi_sms_login.admin.deliveries.export"
           />
         </:actions>
@@ -346,25 +346,25 @@ export default class SingiSmsLoginDeliveries extends Component {
                         delivery.created_at
                       }}</td>
                     <td class="d-table__cell --phone">
-                      <span class="singi-sms-login-deliveries__value"
-                        >{{delivery.phone}}</span
-                      >
-                      <DCopyButton
-                        class="singi-sms-login-deliveries__copy"
-                        @value={{delivery.phone}}
-                        @ariaLabel="Copy phone number"
-                      />
+                      <span class="singi-sms-login-deliveries__cell-inner">
+                        {{delivery.phone}}
+                        <DCopyButton
+                          @ariaLabel="Copy phone number"
+                          @copyClass="singi-sms-login-deliveries__copy-btn"
+                          @value={{delivery.phone}}
+                        />
+                      </span>
                     </td>
                     <td class="d-table__cell --code">
-                      <span class="singi-sms-login-deliveries__value"
-                        >{{delivery.display_code}}</span
-                      >
                       {{#if delivery.display_code}}
-                        <DCopyButton
-                          class="singi-sms-login-deliveries__copy"
-                          @value={{delivery.display_code}}
-                          @ariaLabel="Copy verification code"
-                        />
+                        <span class="singi-sms-login-deliveries__cell-inner">
+                          {{delivery.display_code}}
+                          <DCopyButton
+                            @ariaLabel="Copy verification code"
+                            @copyClass="singi-sms-login-deliveries__copy-btn"
+                            @value={{delivery.display_code}}
+                          />
+                        </span>
                       {{/if}}
                     </td>
                     <td class="d-table__cell --status">

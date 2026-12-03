@@ -26,33 +26,32 @@
 
     .d-table__cell.--phone,
     .d-table__cell.--code {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
+      .singi-sms-login-deliveries__cell-inner {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
 
-      &:hover .singi-sms-login-deliveries__copy {
+      &:hover .singi-sms-login-deliveries__copy-btn {
         opacity: 1;
       }
     }
   }
 
-  &__value {
-    flex: 0 0 auto;
-  }
-
-  &__copy {
+  &__copy-btn {
     opacity: 0;
     flex: 0 0 auto;
-    padding: 0.125rem;
-    min-width: 1.5rem;
-    height: 1.5rem;
-    border: none;
-    background: transparent;
+    padding: 0.1rem 0.25rem;
+    cursor: pointer;
     color: var(--primary-medium);
-    transition: opacity 0.15s ease;
+    transition: opacity 0.15s ease, color 0.15s ease;
 
     &:hover {
       color: var(--primary);
+    }
+
+    &.ok {
+      color: var(--success);
     }
   }
 

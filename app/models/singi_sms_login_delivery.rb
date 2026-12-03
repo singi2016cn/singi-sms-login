@@ -39,6 +39,6 @@ class SingiSmsLoginDelivery < ActiveRecord::Base
   end
 
   def display_code
-    return code if provider == "test"
+    code
   end
 end
