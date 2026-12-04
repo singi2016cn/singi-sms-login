@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # name: singi-sms-login
-# about: Phone number and SMS verification code login for Discourse
+# about: 手机号短信验证码登录插件
 # meta_topic_id: 418719
 # version: 1.1.0
 # authors: singi
