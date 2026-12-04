@@ -1,5 +1,13 @@
-import { render, settled } from "@ember/test-helpers";
+import {
+  click,
+  fillIn,
+  render,
+  select,
+  settled,
+  waitFor,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
+import sinon from "sinon";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import stubIntersectionObserver from "discourse/tests/helpers/stub-intersection-observer";
@@ -7,6 +15,8 @@ import { enableLoadMoreObserver } from "discourse/ui-kit/d-load-more";
 import SingiSmsLoginDeliveries from "discourse/plugins/singi-sms-login/admin/components/singi-sms-login-deliveries";
 
 const ENDPOINT = "/admin/plugins/singi-sms-login/deliveries.json";
+const DELETE_ENDPOINT = "/admin/plugins/singi-sms-login/deliveries";
+const EXPORT_ENDPOINT = "/admin/plugins/singi-sms-login/deliveries/export";
 
 function delivery(overrides = {}) {
   return {
@@ -16,6 +26,7 @@ function delivery(overrides = {}) {
     country_code: "86",
     provider: "aliyun",
     status: "success",
+    display_code: "123456",
     error_message: null,
     ip_address: "203.0.113.10",
     user_id: 7,
@@ -36,8 +47,22 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
     };
 
     pretender.get(ENDPOINT, (request) => {
-      this.requests.push(request.queryParams);
+      this.requests.push({
+        path: request.path,
+        queryParams: request.queryParams,
+      });
       return response(this.payload);
+    });
+
+    pretender.delete(DELETE_ENDPOINT, () => {
+      this.deletedCalled = true;
+      return response({ deleted: this.deletedCount ?? 42 });
+    });
+
+    pretender.get(new RegExp(`^${EXPORT_ENDPOINT}`), (request) => {
+      this.exportRequests = this.exportRequests ?? [];
+      this.exportRequests.push(request.queryParams);
+      return response("");
     });
   });
 
@@ -65,7 +90,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
     await render(<template><SingiSmsLoginDeliveries /></template>);
 
     assert.deepEqual(
-      this.requests[0],
+      this.requests[0].queryParams,
       { limit: "50" },
       "the default page request has no filters"
     );
@@ -105,12 +130,303 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
 
     assert.strictEqual(this.requests.length, 2, "a second request is made");
     assert.deepEqual(
-      this.requests.at(-1),
+      this.requests.at(-1).queryParams,
       { limit: "50", cursor: "2" },
       "the next request uses the cursor"
     );
     assert
       .dom(".singi-sms-login-deliveries__table tbody tr")
       .exists({ count: 2 }, "the second page is appended");
+  });
+
+  test("phone search filter sends the phone param", async function (assert) {
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    await fillIn(".d-filter-controls__input", "13800138000");
+
+    await waitFor(
+      () =>
+        this.requests.length >= 2 &&
+        this.requests.at(-1).queryParams?.phone === "13800138000",
+      5000
+    );
+
+    assert.deepEqual(
+      this.requests.at(-1).queryParams,
+      { limit: "50", phone: "13800138000" },
+      "phone filter is included in the request"
+    );
+  });
+
+  test("phone search is trimmed and capped at 30 characters", async function (assert) {
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    const longInput = "1".repeat(50);
+    await fillIn(".d-filter-controls__input", `  ${longInput}  `);
+
+    await waitFor(() => this.requests.length >= 2, 5000);
+
+    const lastPhone = this.requests.at(-1).queryParams?.phone ?? "";
+    assert.strictEqual(
+      lastPhone.length,
+      30,
+      "phone search is capped at 30 characters"
+    );
+    const isTrimmed = !lastPhone.startsWith(" ") && !lastPhone.endsWith(" ");
+    assert.true(isTrimmed, "phone search is trimmed");
+  });
+
+  test("status dropdown filter sends the status param", async function (assert) {
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    await select(".d-filter-controls__dropdown--status", "failed");
+    await settled();
+
+    assert.deepEqual(
+      this.requests.at(-1).queryParams,
+      { limit: "50", status: "failed" },
+      "status filter is included in the request"
+    );
+  });
+
+  test("provider dropdown filter sends the provider param", async function (assert) {
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    await select(".d-filter-controls__dropdown--provider", "tencent");
+    await settled();
+
+    assert.deepEqual(
+      this.requests.at(-1).queryParams,
+      { limit: "50", provider: "tencent" },
+      "provider filter is included in the request"
+    );
+  });
+
+  test("combines phone, status, and provider filters", async function (assert) {
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    await select(".d-filter-controls__dropdown--status", "rate_limited");
+    await settled();
+
+    await select(".d-filter-controls__dropdown--provider", "aliyun");
+    await settled();
+
+    await fillIn(".d-filter-controls__input", "139");
+
+    await waitFor(
+      () =>
+        this.requests.at(-1).queryParams?.phone === "139" &&
+        this.requests.at(-1).queryParams?.status === "rate_limited" &&
+        this.requests.at(-1).queryParams?.provider === "aliyun",
+      5000
+    );
+
+    assert.deepEqual(
+      this.requests.at(-1).queryParams,
+      {
+        limit: "50",
+        phone: "139",
+        status: "rate_limited",
+        provider: "aliyun",
+      },
+      "all three filters are combined in the request"
+    );
+  });
+
+  test("reset filters button clears all active filters", async function (assert) {
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    await select(".d-filter-controls__dropdown--status", "failed");
+    await settled();
+    await select(".d-filter-controls__dropdown--provider", "test");
+    await settled();
+    await fillIn(".d-filter-controls__input", "13800138000");
+
+    await waitFor(() => this.requests.length >= 4, 5000);
+
+    this.requests = [];
+    await click(".d-filter-controls__reset");
+
+    assert.deepEqual(
+      this.requests.at(-1).queryParams,
+      { limit: "50" },
+      "no filters remain after reset"
+    );
+  });
+
+  test("shows 'no results' empty title when filters are active but nothing matches", async function (assert) {
+    this.payload = {
+      deliveries: [delivery({ status: "failed" })],
+      meta: { has_more: false, next_cursor: null },
+    };
+
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    assert
+      .dom(".singi-sms-login-deliveries__status.--failed")
+      .exists("failed status badge renders with the correct class");
+
+    this.payload = {
+      deliveries: [],
+      meta: { has_more: false, next_cursor: null },
+    };
+
+    await select(".d-filter-controls__dropdown--status", "success");
+    await settled();
+
+    assert
+      .dom(".singi-sms-login-deliveries .empty-state__title")
+      .hasText(
+        "No delivery logs match these filters.",
+        "empty state mentions filters when active filters match nothing"
+      );
+  });
+
+  test("each phone and code cell has a copy button", async function (assert) {
+    this.payload = {
+      deliveries: [
+        delivery({ id: 1, display_code: "123456" }),
+        delivery({ id: 2, phone: "+85291234567", display_code: null }),
+      ],
+      meta: { has_more: false, next_cursor: null },
+    };
+
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    assert
+      .dom(".singi-sms-login-deliveries__copy-btn")
+      .exists({ count: 3 }, "copy buttons exist for two phones and one code");
+
+    assert
+      .dom(
+        ".singi-sms-login-deliveries__table tbody tr:nth-child(2) td:nth-child(3)"
+      )
+      .hasText("", "a null display_code renders nothing in the code cell");
+  });
+
+  test("status column renders every known status label and CSS modifier", async function (assert) {
+    this.payload = {
+      deliveries: [
+        delivery({ id: 1, status: "success" }),
+        delivery({ id: 2, status: "failed" }),
+        delivery({ id: 3, status: "rate_limited" }),
+        delivery({ id: 4, status: "invalid_phone" }),
+      ],
+      meta: { has_more: false, next_cursor: null },
+    };
+
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    const statuses = [
+      { mod: "--success", text: "Success" },
+      { mod: "--failed", text: "Failed" },
+      { mod: "--rate_limited", text: "Rate limited" },
+      { mod: "--invalid_phone", text: "Invalid phone" },
+    ];
+
+    for (const { mod, text } of statuses) {
+      assert
+        .dom(`.singi-sms-login-deliveries__status${mod}`)
+        .hasText(text, `${mod} renders with label "${text}"`);
+    }
+  });
+
+  test("provider column renders every known provider label", async function (assert) {
+    this.payload = {
+      deliveries: [
+        delivery({ id: 1, provider: "aliyun" }),
+        delivery({ id: 2, provider: "tencent" }),
+        delivery({ id: 3, provider: "test" }),
+      ],
+      meta: { has_more: false, next_cursor: null },
+    };
+
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    assert
+      .dom(
+        ".singi-sms-login-deliveries__table tbody tr:nth-child(1) td:nth-child(5)"
+      )
+      .hasText("Aliyun");
+    assert
+      .dom(
+        ".singi-sms-login-deliveries__table tbody tr:nth-child(2) td:nth-child(5)"
+      )
+      .hasText("Tencent Cloud");
+    assert
+      .dom(
+        ".singi-sms-login-deliveries__table tbody tr:nth-child(3) td:nth-child(5)"
+      )
+      .hasText("Test (local)");
+  });
+
+  test("clear all button triggers delete confirmation and then refreshes", async function (assert) {
+    let confirmOptions = null;
+    const dialog = this.owner.lookup("service:dialog");
+    const originalDeleteConfirm = dialog.deleteConfirm;
+    dialog.deleteConfirm = (opts) => {
+      confirmOptions = opts;
+      opts.didConfirm();
+    };
+
+    try {
+      await render(<template><SingiSmsLoginDeliveries /></template>);
+
+      this.deletedCount = 5;
+      this.payload = {
+        deliveries: [],
+        meta: { has_more: false, next_cursor: null },
+      };
+
+      this.requests = [];
+      await click(".d-page-subheader__action-danger");
+
+      assert.true(
+        Boolean(confirmOptions),
+        "delete confirm dialog is requested"
+      );
+      assert.true(
+        confirmOptions.message.includes("delete all delivery logs"),
+        "the confirm message describes the destructive action"
+      );
+      assert.true(
+        this.deletedCalled,
+        "DELETE request is issued after confirmation"
+      );
+
+      const toastService = this.owner.lookup("service:toasts");
+      const lastToast = toastService.toasts.lastObject;
+      assert.true(Boolean(lastToast), "a success toast is shown");
+      assert.true(
+        lastToast.message.includes("5 delivery log(s)"),
+        "toast reports the number of deleted rows"
+      );
+    } finally {
+      dialog.deleteConfirm = originalDeleteConfirm;
+    }
+  });
+
+  test("export button builds the correct CSV URL and navigates to it", async function (assert) {
+    await render(<template><SingiSmsLoginDeliveries /></template>);
+
+    await select(".d-filter-controls__dropdown--status", "success");
+
+    const locationStub = sinon.stub(window, "location").value({ href: "" });
+    try {
+      await click(".d-page-subheader__action-default");
+
+      assert.true(
+        window.location.href.startsWith(
+          "/admin/plugins/singi-sms-login/deliveries/export"
+        ),
+        "navigates to the export endpoint"
+      );
+      assert.true(
+        window.location.href.includes("status=success"),
+        "export URL carries the current status filter"
+      );
+    } finally {
+      locationStub.restore();
+    }
   });
 });
