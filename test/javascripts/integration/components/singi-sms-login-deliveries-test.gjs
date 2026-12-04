@@ -4,14 +4,13 @@ import {
   render,
   select,
   settled,
-  waitFor,
   waitUntil,
 } from "@ember/test-helpers";
-import sinon from "sinon";
 import { module, test } from "qunit";
+import sinon from "sinon";
+import DiscourseURL from "discourse/lib/url";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
-import DiscourseURL from "discourse/lib/url";
 import stubIntersectionObserver from "discourse/tests/helpers/stub-intersection-observer";
 import { enableLoadMoreObserver } from "discourse/ui-kit/d-load-more";
 import SingiSmsLoginDeliveries from "discourse/plugins/singi-sms-login/admin/components/singi-sms-login-deliveries";

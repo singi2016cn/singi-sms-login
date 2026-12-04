@@ -1,9 +1,9 @@
 import { click, fillIn, render, settled, waitFor, waitUntil } from "@ember/test-helpers";
-import sinon from "sinon";
 import { module, test } from "qunit";
+import sinon from "sinon";
+import DiscourseURL from "discourse/lib/url";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
-import DiscourseURL from "discourse/lib/url";
 import SingiSmsLoginForm from "discourse/plugins/singi-sms-login/discourse/components/singi-sms-login-form";
 
 const CODE_ENDPOINT = "/singi-sms-login-api/code";
