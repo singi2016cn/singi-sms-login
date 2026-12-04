@@ -97,11 +97,11 @@ module SingiSmsLogin
 
       if existing_account && association && association.user_id != existing_account.id
         raise Discourse::InvalidAccess.new(
-          I18n.t(
-            "singi_sms_login.connect.already_bound",
-            phone: description_for_auth_hash(auth_token),
-          ),
-        )
+                I18n.t(
+                  "singi_sms_login.connect.already_bound",
+                  phone: description_for_auth_hash(auth_token),
+                ),
+              )
       end
 
       super

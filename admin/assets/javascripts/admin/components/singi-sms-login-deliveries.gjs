@@ -256,9 +256,12 @@ export default class SingiSmsLoginDeliveries extends Component {
       didConfirm: async () => {
         this.clearing = true;
         try {
-          const result = await ajax("/admin/plugins/singi-sms-login/deliveries", {
-            type: "DELETE",
-          });
+          const result = await ajax(
+            "/admin/plugins/singi-sms-login/deliveries",
+            {
+              type: "DELETE",
+            }
+          );
           this.toasts.success({
             data: {
               message: i18n("singi_sms_login.admin.deliveries.clear_success", {
@@ -299,9 +302,9 @@ export default class SingiSmsLoginDeliveries extends Component {
         <:actions as |actions|>
           <actions.Danger
             @action={{this.clearLogs}}
+            @disabled={{this.clearing}}
             @icon="trash-can"
             @label="singi_sms_login.admin.deliveries.clear"
-            @disabled={{this.clearing}}
           />
           <actions.Default
             @action={{this.exportCsv}}

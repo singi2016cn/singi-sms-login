@@ -22,7 +22,7 @@ Discourse::Application.routes.draw do
         }
 
     delete "/deliveries" => "singi_sms_login/admin/deliveries#destroy",
-            :as => :singi_sms_login_admin_deliveries_destroy
+           :as => :singi_sms_login_admin_deliveries_destroy
 
     get "/deliveries" => "admin/plugins#index"
   end

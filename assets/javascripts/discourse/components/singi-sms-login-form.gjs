@@ -43,13 +43,13 @@ export default class SingiSmsLoginForm extends Component {
   formData = { countryCode: "86", phone: "", code: "" };
   #timer;
 
-  get isReconnecting() {
-    return this.router.currentRoute?.queryParams?.reconnect === "true";
-  }
-
   willDestroy() {
     clearInterval(this.#timer);
     super.willDestroy(...arguments);
+  }
+
+  get isReconnecting() {
+    return this.router.currentRoute?.queryParams?.reconnect === "true";
   }
 
   get countryOptions() {

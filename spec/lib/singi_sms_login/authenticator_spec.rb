@@ -62,8 +62,8 @@ RSpec.describe SingiSmsLogin::Authenticator do
   end
 
   describe "#after_authenticate" do
-    fab!(:user_a) { Fabricate(:user) }
-    fab!(:user_b) { Fabricate(:user) }
+    fab!(:user_a, :user)
+    fab!(:user_b, :user)
 
     let(:phone) { "+8613800138000" }
     let(:auth_hash) do
@@ -75,8 +75,11 @@ RSpec.describe SingiSmsLogin::Authenticator do
           nickname: "user8000",
           name: nil,
         },
-        credentials: {},
-        extra: { phone: phone },
+        credentials: {
+        },
+        extra: {
+          phone: phone,
+        },
       )
     end
 
@@ -100,10 +103,7 @@ RSpec.describe SingiSmsLogin::Authenticator do
 
         expect(result.user).to be_nil
         expect(
-          UserAssociatedAccount.find_by(
-            provider_name: "singi_sms_login",
-            provider_uid: phone,
-          ).user,
+          UserAssociatedAccount.find_by(provider_name: "singi_sms_login", provider_uid: phone).user,
         ).to be_nil
       end
     end
@@ -159,11 +159,7 @@ RSpec.describe SingiSmsLogin::Authenticator do
           authenticator.after_authenticate(auth_hash, existing_account: user_b)
         }.to raise_error(Discourse::InvalidAccess)
 
-        assoc =
-          UserAssociatedAccount.find_by(
-            provider_name: "singi_sms_login",
-            provider_uid: phone,
-          )
+        assoc = UserAssociatedAccount.find_by(provider_name: "singi_sms_login", provider_uid: phone)
         expect(assoc.user_id).to eq(user_a.id)
         expect {
           authenticator.after_authenticate(auth_hash, existing_account: user_b)

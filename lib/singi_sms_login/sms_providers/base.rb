@@ -19,7 +19,8 @@ module SingiSmsLogin
       def parse_response(response)
         JSON.parse(response.body.presence || "{}")
       rescue JSON::ParserError => e
-        raise DeliveryError, "Invalid SMS provider response: #{response.body.truncate(200)} (#{e.message})"
+        raise DeliveryError,
+              "Invalid SMS provider response: #{response.body.truncate(200)} (#{e.message})"
       end
 
       def http
