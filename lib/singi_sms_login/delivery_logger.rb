@@ -15,6 +15,8 @@ module SingiSmsLogin
       country_code: nil,
       code: nil
     )
+      return unless SiteSetting.singi_sms_login_enable_delivery_logging
+
       phone_value = phone.respond_to?(:e164) ? phone.e164 : phone.to_s
       phone_value = phone_value.first(MAX_PHONE_LENGTH)
       phone_value = "unknown" if phone_value.blank?

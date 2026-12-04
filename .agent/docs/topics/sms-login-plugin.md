@@ -56,7 +56,6 @@ Discourse 要求每个账号都有邮箱地址。本插件根据规范化后的�
 | 设置项 | 说明 |
 | --- | --- |
 | `singi_sms_login_enabled` | 启用插件和登录按钮 |
-| `singi_sms_login_button_title` | 登录按钮显示的文字 |
 | `singi_sms_login_provider` | `aliyun`、`tencent` 或 `test` |
 | `singi_sms_login_aliyun_access_key` | 阿里云 AccessKey ID |
 | `singi_sms_login_aliyun_access_secret` | 阿里云 AccessKey Secret |
@@ -71,8 +70,10 @@ Discourse 要求每个账号都有邮箱地址。本插件根据规范化后的�
 | `singi_sms_login_resend_seconds` | 重发冷却，默认 60 秒 |
 | `singi_sms_login_max_attempts` | 最大错误尝试次数，默认 5 |
 | `singi_sms_login_allow_connect_existing_user` | 是否允许已登录用户绑定手机号到现有账号 |
+| `singi_sms_login_enable_delivery_logging` | 是否记录短信发送日志（关闭时不写数据库），默认关闭 |
 | `singi_sms_login_log_retention` | 发送记录保留策略：永久、1/3/6 个月、1 年或自定义 |
 | `singi_sms_login_log_retention_days` | 自定义保留天数（当策略为 custom 时） |
+| `singi_sms_login_button_title` | 登录按钮显示的文字 |
 
 API 密钥均标记为 secret，不会下发到浏览器。
 

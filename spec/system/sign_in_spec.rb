@@ -9,6 +9,7 @@ RSpec.describe "SMS sign-in" do
     enable_current_plugin
     SiteSetting.singi_sms_login_provider = "test"
     SiteSetting.singi_sms_login_resend_seconds = 10
+    SiteSetting.singi_sms_login_enable_delivery_logging = true
   end
 
   describe "login page discovery" do

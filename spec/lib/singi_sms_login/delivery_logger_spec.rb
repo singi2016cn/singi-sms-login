@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe SingiSmsLogin::DeliveryLogger do
+  before { SiteSetting.singi_sms_login_enable_delivery_logging = true }
+
   it "stores the delivery attempt with request context" do
     phone = SingiSmsLogin::PhoneNumber.parse("+8613800138000")
 

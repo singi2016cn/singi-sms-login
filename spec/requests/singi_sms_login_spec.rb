@@ -9,6 +9,7 @@ RSpec.describe SingiSmsLogin::CodesController do
     SiteSetting.singi_sms_login_aliyun_template_code = "SMS_1"
     SiteSetting.singi_sms_login_enabled = true
     SiteSetting.singi_sms_login_log_retention = "forever"
+    SiteSetting.singi_sms_login_enable_delivery_logging = true
     allow(SingiSmsLogin::SmsSender).to receive(:call).and_return(true)
   end
 

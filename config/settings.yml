@@ -90,6 +90,11 @@ singi_sms_login:
     client: false
     area: "singi_sms_login"
 
+  singi_sms_login_enable_delivery_logging:
+    default: false
+    client: false
+    area: "singi_sms_login"
+
   singi_sms_login_log_retention:
     default: "one_month"
     enum: "SingiSmsLoginLogRetentionSiteSetting"
