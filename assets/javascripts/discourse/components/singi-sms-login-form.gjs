@@ -7,6 +7,7 @@ import Form from "discourse/components/form";
 import PluginOutlet from "discourse/components/plugin-outlet";
 import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
+import DiscourseURL from "discourse/lib/url";
 import { applyBehaviorTransformer } from "discourse/lib/transformer";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
@@ -134,7 +135,7 @@ export default class SingiSmsLoginForm extends Component {
           code,
         },
       });
-      window.location.assign(result.redirect);
+      DiscourseURL.redirectTo(result.redirect);
     } catch (e) {
       this.error = errorMessage(e);
       this.verifying = false;

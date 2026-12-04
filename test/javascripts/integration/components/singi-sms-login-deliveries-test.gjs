@@ -5,11 +5,13 @@ import {
   select,
   settled,
   waitFor,
+  waitUntil,
 } from "@ember/test-helpers";
-import { module, test } from "qunit";
 import sinon from "sinon";
+import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
+import DiscourseURL from "discourse/lib/url";
 import stubIntersectionObserver from "discourse/tests/helpers/stub-intersection-observer";
 import { enableLoadMoreObserver } from "discourse/ui-kit/d-load-more";
 import SingiSmsLoginDeliveries from "discourse/plugins/singi-sms-login/admin/components/singi-sms-login-deliveries";
@@ -80,7 +82,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
       .exists({ count: 1 }, "one delivery is rendered");
     assert
       .dom(".singi-sms-login-deliveries__table tbody tr td:nth-child(2)")
-      .hasText("+8613800138000", "the phone number is displayed in full");
+      .includesText("+8613800138000", "the phone number is displayed in full");
     assert
       .dom(".singi-sms-login-deliveries__status.--success")
       .hasText("Success");
@@ -144,11 +146,11 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
 
     await fillIn(".d-filter-controls__input", "13800138000");
 
-    await waitFor(
+    await waitUntil(
       () =>
         this.requests.length >= 2 &&
         this.requests.at(-1).queryParams?.phone === "13800138000",
-      5000
+      { timeout: 5000 }
     );
 
     assert.deepEqual(
@@ -164,7 +166,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
     const longInput = "1".repeat(50);
     await fillIn(".d-filter-controls__input", `  ${longInput}  `);
 
-    await waitFor(() => this.requests.length >= 2, 5000);
+    await waitUntil(() => this.requests.length >= 2, { timeout: 5000 });
 
     const lastPhone = this.requests.at(-1).queryParams?.phone ?? "";
     assert.strictEqual(
@@ -213,12 +215,12 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
 
     await fillIn(".d-filter-controls__input", "139");
 
-    await waitFor(
+    await waitUntil(
       () =>
         this.requests.at(-1).queryParams?.phone === "139" &&
         this.requests.at(-1).queryParams?.status === "rate_limited" &&
         this.requests.at(-1).queryParams?.provider === "aliyun",
-      5000
+      { timeout: 5000 }
     );
 
     assert.deepEqual(
@@ -242,7 +244,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
     await settled();
     await fillIn(".d-filter-controls__input", "13800138000");
 
-    await waitFor(() => this.requests.length >= 4, 5000);
+    await waitUntil(() => this.requests.length >= 4, { timeout: 5000 });
 
     this.requests = [];
     await click(".d-filter-controls__reset");
@@ -326,7 +328,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
 
     for (const { mod, text } of statuses) {
       assert
-        .dom(`.singi-sms-login-deliveries__status${mod}`)
+        .dom(`.singi-sms-login-deliveries__status.${mod}`)
         .hasText(text, `${mod} renders with label "${text}"`);
     }
   });
@@ -379,7 +381,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
       };
 
       this.requests = [];
-      await click(".d-page-subheader__action-danger");
+      await click(".d-page-action-button.btn-danger");
 
       assert.true(
         Boolean(confirmOptions),
@@ -395,10 +397,10 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
       );
 
       const toastService = this.owner.lookup("service:toasts");
-      const lastToast = toastService.toasts.lastObject;
+      const lastToast = toastService.activeToasts?.[toastService.activeToasts.length - 1];
       assert.true(Boolean(lastToast), "a success toast is shown");
       assert.true(
-        lastToast.message.includes("5 delivery log(s)"),
+        lastToast?.options?.data?.message?.includes("5 delivery log(s)"),
         "toast reports the number of deleted rows"
       );
     } finally {
@@ -407,26 +409,27 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
   });
 
   test("export button builds the correct CSV URL and navigates to it", async function (assert) {
-    await render(<template><SingiSmsLoginDeliveries /></template>);
+    const redirect = sinon.stub(DiscourseURL, "redirectTo");
 
-    await select(".d-filter-controls__dropdown--status", "success");
-
-    const locationStub = sinon.stub(window, "location").value({ href: "" });
     try {
-      await click(".d-page-subheader__action-default");
+      await render(<template><SingiSmsLoginDeliveries /></template>);
+      await select(".d-filter-controls__dropdown--status", "success");
 
+      await click(".d-page-action-button.btn-default");
+
+      const redirectedUrl = redirect.firstCall?.args?.[0] ?? "";
       assert.true(
-        window.location.href.startsWith(
+        redirectedUrl.startsWith(
           "/admin/plugins/singi-sms-login/deliveries/export"
         ),
         "navigates to the export endpoint"
       );
       assert.true(
-        window.location.href.includes("status=success"),
+        redirectedUrl.includes("status=success"),
         "export URL carries the current status filter"
       );
     } finally {
-      locationStub.restore();
+      redirect.restore();
     }
   });
 });

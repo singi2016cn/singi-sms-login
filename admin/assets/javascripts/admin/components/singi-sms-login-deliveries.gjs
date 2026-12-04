@@ -5,6 +5,7 @@ import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import discourseDebounce from "discourse/lib/debounce";
+import DiscourseURL from "discourse/lib/url";
 import { INPUT_DELAY } from "discourse/lib/environment";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import DCopyButton from "discourse/ui-kit/d-copy-button";
@@ -246,7 +247,7 @@ export default class SingiSmsLoginDeliveries extends Component {
 
   @action
   exportCsv() {
-    window.location.href = this.csvUrl;
+    DiscourseURL.redirectTo(this.csvUrl);
   }
 
   @action

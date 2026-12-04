@@ -1,7 +1,9 @@
-import { click, fillIn, render, settled, waitFor } from "@ember/test-helpers";
+import { click, fillIn, render, settled, waitFor, waitUntil } from "@ember/test-helpers";
+import sinon from "sinon";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
+import DiscourseURL from "discourse/lib/url";
 import SingiSmsLoginForm from "discourse/plugins/singi-sms-login/discourse/components/singi-sms-login-form";
 
 const CODE_ENDPOINT = "/singi-sms-login-api/code";
@@ -145,7 +147,7 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
     await fillIn("input[name='phone']", "13800138000");
     await click(".singi-sms-login-form__send");
 
-    await waitFor(".singi-sms-login-form__send:not([disabled])", 20000);
+    await waitFor(".singi-sms-login-form__send:not([disabled])", { timeout: 20000 });
 
     assert
       .dom(".singi-sms-login-form__send")
@@ -219,7 +221,7 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
 
     await render(<template><SingiSmsLoginForm /></template>);
     await fillIn("input[name='phone']", "13800138000");
-    await fillIn("input[name='code']", "123");
+    await fillIn("input[name='code']", "abcdef");
     await click(".singi-sms-login-form__submit");
 
     assert
@@ -236,11 +238,7 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
 
   test("submits the verification code and redirects on success", async function (assert) {
     let requestBody;
-    const originalAssign = window.location.assign;
-    let redirectedTo = null;
-    window.location.assign = (url) => {
-      redirectedTo = url;
-    };
+    const redirect = sinon.stub(DiscourseURL, "redirectTo");
 
     pretender.post(VERIFY_ENDPOINT, (request) => {
       requestBody = new URLSearchParams(request.requestBody);
@@ -268,13 +266,12 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
         "123456",
         "verification code is sent"
       );
-      assert.strictEqual(
-        redirectedTo,
-        "/t/verified-topic",
+      assert.true(
+        redirect.calledWithExactly("/t/verified-topic"),
         "the browser is redirected to the URL returned by the API"
       );
     } finally {
-      window.location.assign = originalAssign;
+      redirect.restore();
     }
   });
 
@@ -302,11 +299,10 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
   });
 
   test("send and submit buttons show loading indicators while requests are in flight", async function (assert) {
-    let resolveCodeRequest;
+    let resolveRequest;
+    const waitPromise = new Promise((resolve) => (resolveRequest = resolve));
     pretender.post(CODE_ENDPOINT, async () => {
-      await new Promise((resolve) => {
-        resolveCodeRequest = resolve;
-      });
+      await waitPromise;
       return response({ success: true });
     });
 
@@ -314,14 +310,14 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
     await fillIn("input[name='phone']", "13800138000");
     const sendPromise = click(".singi-sms-login-form__send");
 
-    await waitFor(() =>
+    await waitUntil(() =>
       document.querySelector(".singi-sms-login-form__send.is-loading")
     );
     assert
       .dom(".singi-sms-login-form__send.is-loading")
       .exists("send button shows loading state while the request is pending");
 
-    resolveCodeRequest();
+    resolveRequest();
     await sendPromise;
     await settled();
 
