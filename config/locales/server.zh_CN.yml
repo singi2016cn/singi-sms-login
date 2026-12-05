@@ -16,6 +16,8 @@ zh_CN:
     singi_sms_login_resend_seconds: "两次发送验证码之间必须等待的秒数。防止用户频繁请求，也节省短信费用。默认 60 秒。"
     singi_sms_login_max_attempts: "验证码最多允许输错多少次。超过后验证码自动作废，必须重新发送。默认 5 次，既能防暴力破解，又不至于太影响正常用户。"
     singi_sms_login_allow_connect_existing_user: "关闭（默认）= 只能用手机号注册新账号，或匹配已有虚拟邮箱自动关联。开启 = 已登录用户可以在「个人偏好设置 → 账户 → 关联账户」页面手动绑定手机号到当前账号。建议保持关闭，防止手机号被他人冒用接管账号。"
+    singi_sms_login_enable_delivery_logging: "关闭（默认）= 每次发码请求都不写入数据库。开启 = 记录每一次请求（手机号、短信服务商、状态、IP 地址、用户、网关错误信息），可在 管理后台 → 插件 → Phone Login → 发送记录 页面查看，支持关键词搜索、筛选、无限滚动和 CSV 导出。记录包含完整手机号和 IP 地址，请确认符合当地隐私法规。"
+
     singi_sms_login_log_retention: "短信发送记录在数据库中保留多久。这些记录可以在管理后台 → 插件 → Phone Login → 发送记录 页面查看。用于排查发送失败、审计、统计。"
     singi_sms_login_log_retention_days: "当 {{setting:singi_sms_login_log_retention}} 选了 custom 时，这里填具体保留天数。例如填 90 就是保留 90 天。选永久或其他固定时长时此项被忽略。"
     singi_sms_login_captcha_mode: "验证码保护模式。pow_auto（默认）= 优先 PoW 工作量证明，不可用时自动降级；pow_only = 仅 PoW，非 PoW 客户端直接拒绝；rucaptcha = 强制使用 rucaptcha 图形验证码（gem 由插件自动安装）；discourse_captcha = 强制使用 discourse-captcha 官方系统插件（hCaptcha/reCaptcha）；none = 不启用（不推荐）。"
