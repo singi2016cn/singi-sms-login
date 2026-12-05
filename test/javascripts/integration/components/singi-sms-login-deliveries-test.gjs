@@ -312,6 +312,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
         delivery({ id: 2, status: "failed" }),
         delivery({ id: 3, status: "rate_limited" }),
         delivery({ id: 4, status: "invalid_phone" }),
+        delivery({ id: 5, status: "captcha_failed" }),
       ],
       meta: { has_more: false, next_cursor: null },
     };
@@ -323,6 +324,7 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
       { mod: "--failed", text: "Failed" },
       { mod: "--rate_limited", text: "Rate limited" },
       { mod: "--invalid_phone", text: "Invalid phone" },
+      { mod: "--captcha_failed", text: "Captcha failed" },
     ];
 
     for (const { mod, text } of statuses) {
@@ -396,7 +398,8 @@ module("Integration | Component | SingiSmsLoginDeliveries", function (hooks) {
       );
 
       const toastService = this.owner.lookup("service:toasts");
-      const lastToast = toastService.activeToasts?.[toastService.activeToasts.length - 1];
+      const lastToast =
+        toastService.activeToasts?.[toastService.activeToasts.length - 1];
       assert.true(Boolean(lastToast), "a success toast is shown");
       assert.true(
         lastToast?.options?.data?.message?.includes("5 delivery log(s)"),

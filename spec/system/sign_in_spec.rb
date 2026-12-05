@@ -10,6 +10,7 @@ RSpec.describe "SMS sign-in" do
     SiteSetting.singi_sms_login_provider = "test"
     SiteSetting.singi_sms_login_resend_seconds = 10
     SiteSetting.singi_sms_login_enable_delivery_logging = true
+    SiteSetting.singi_sms_login_captcha_mode = "none"
   end
 
   describe "login page discovery" do
@@ -27,8 +28,7 @@ RSpec.describe "SMS sign-in" do
       sms_page.fill_phone("13800138000")
       sms_page.click_send_code
 
-      delivery =
-        SingiSmsLoginDelivery.where(phone: "+8613800138000").order(created_at: :desc).first
+      delivery = SingiSmsLoginDelivery.where(phone: "+8613800138000").order(created_at: :desc).first
       expect(delivery).to be_present
       expect(delivery.status).to eq("success")
     end

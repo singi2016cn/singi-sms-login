@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class SingiSmsLoginDelivery < ActiveRecord::Base
-  STATUSES = %w[success failed rate_limited invalid_phone].freeze
+  STATUSES = %w[success failed rate_limited invalid_phone captcha_failed].freeze
   PROVIDERS = %w[aliyun tencent test].freeze
 
   RETENTION_DAYS = {

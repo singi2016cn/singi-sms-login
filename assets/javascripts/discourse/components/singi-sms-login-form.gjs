@@ -1,5 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
@@ -10,8 +11,11 @@ import { ajax } from "discourse/lib/ajax";
 import { applyBehaviorTransformer } from "discourse/lib/transformer";
 import DiscourseURL from "discourse/lib/url";
 import DButton from "discourse/ui-kit/d-button";
+import DModal from "discourse/ui-kit/d-modal";
+import DModalCancel from "discourse/ui-kit/d-modal-cancel";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
+import { solvePow } from "discourse/plugins/singi-sms-login/discourse/lib/pow-solver";
 
 const COUNTRIES = ["86", "852", "853"];
 
@@ -40,6 +44,12 @@ export default class SingiSmsLoginForm extends Component {
   @tracked countdown = 0;
   @tracked error = "";
   @tracked formApi;
+  @tracked captchaStatus = "idle";
+  @tracked captchaChallenge = null;
+  @tracked powNonce = null;
+  @tracked showCaptchaModal = false;
+  @tracked rucaptchaCode = "";
+  @tracked rucaptchaError = "";
 
   formData = { countryCode: "86", phone: "", code: "" };
   #timer;
@@ -60,8 +70,22 @@ export default class SingiSmsLoginForm extends Component {
     }));
   }
 
+  get captchaMode() {
+    return this.siteSettings.singi_sms_login_captcha_mode || "pow_auto";
+  }
+
+  get isSolvingPow() {
+    return this.captchaStatus === "pow_solving";
+  }
+
+  get rucaptchaLength() {
+    return this.siteSettings.singi_sms_login_rucaptcha_length || 5;
+  }
+
   get sendDisabled() {
-    return this.sending || this.countdown > 0;
+    return (
+      this.sending || this.countdown > 0 || this.captchaStatus === "pow_solving"
+    );
   }
 
   @action
@@ -72,6 +96,9 @@ export default class SingiSmsLoginForm extends Component {
   @action
   async sendCode() {
     this.error = "";
+    this.captchaStatus = "idle";
+    this.powNonce = null;
+    this.#closeCaptchaModal();
 
     const phone = this.formApi?.get("phone");
     const countryCode = this.formApi?.get("countryCode") ?? "86";
@@ -83,21 +110,17 @@ export default class SingiSmsLoginForm extends Component {
 
     this.sending = true;
 
-    const request = () =>
-      ajax("/singi-sms-login-api/code", {
-        type: "POST",
-        data: {
-          country_code: countryCode,
-          phone,
-        },
-      });
-
     try {
-      const result = this.siteSettings.discourse_captcha_enabled
-        ? await applyBehaviorTransformer("request-login-code", request, {
-            context: "login",
-          })
-        : await request();
+      const captchaPayload = await this.#resolveCaptcha();
+      if (this.showCaptchaModal) {
+        return;
+      }
+
+      const result = await this.#postCode({
+        country_code: countryCode,
+        phone,
+        ...captchaPayload,
+      });
 
       if (result?.success === false) {
         this.error = result.message;
@@ -108,6 +131,57 @@ export default class SingiSmsLoginForm extends Component {
       this.a11y.announce(i18n("js.singi_sms_login.sign_in.code_sent"));
     } catch (e) {
       this.error = errorMessage(e);
+    } finally {
+      this.sending = false;
+    }
+  }
+
+  @action
+  onRuCaptchaInput(e) {
+    this.rucaptchaCode = e.target.value;
+    this.rucaptchaError = "";
+  }
+
+  @action
+  refreshRuCaptcha() {
+    this.rucaptchaCode = "";
+    this.rucaptchaError = "";
+    this.captchaChallenge = { image: `/rucaptcha?t=${Date.now()}` };
+  }
+
+  @action
+  closeCaptchaModal() {
+    this.#closeCaptchaModal();
+  }
+
+  @action
+  async confirmRuCaptcha() {
+    const answer = this.rucaptchaCode.trim();
+    if (answer.length !== this.rucaptchaLength) {
+      this.rucaptchaError = i18n("js.singi_sms_login.captcha.invalid_format");
+      return;
+    }
+
+    this.sending = true;
+    this.rucaptchaError = "";
+
+    try {
+      const result = await this.#postCode({
+        country_code: this.formApi?.get("countryCode") ?? "86",
+        phone: this.formApi?.get("phone"),
+        rucaptcha_code: answer,
+      });
+
+      if (result?.success === false) {
+        this.rucaptchaError = result.message;
+        return;
+      }
+
+      this.#closeCaptchaModal();
+      this.#startCountdown();
+      this.a11y.announce(i18n("js.singi_sms_login.sign_in.code_sent"));
+    } catch (e) {
+      this.rucaptchaError = errorMessage(e);
     } finally {
       this.sending = false;
     }
@@ -140,6 +214,118 @@ export default class SingiSmsLoginForm extends Component {
       this.error = errorMessage(e);
       this.verifying = false;
     }
+  }
+
+  #closeCaptchaModal() {
+    this.showCaptchaModal = false;
+    this.captchaStatus = "idle";
+    this.rucaptchaCode = "";
+    this.rucaptchaError = "";
+  }
+
+  #discourseCaptchaAvailable() {
+    return (
+      this.siteSettings.discourse_captcha_enabled &&
+      this.siteSettings.discourse_captcha_provider !== "none"
+    );
+  }
+
+  async #resolveCaptcha() {
+    const mode = this.captchaMode;
+    const fallback =
+      this.siteSettings.singi_sms_login_captcha_fallback || "auto";
+
+    if (mode === "none") {
+      return {};
+    }
+
+    if (mode === "pow_only" || mode === "pow_auto") {
+      try {
+        this.captchaStatus = "pow_solving";
+        const challenge = await ajax("/singi-sms-login-api/pow/challenge", {
+          type: "GET",
+          data: { bits: this.siteSettings.singi_sms_login_pow_bits },
+        });
+
+        if (!window.crypto?.subtle?.digest) {
+          throw new Error("webcrypto unavailable");
+        }
+
+        const nonce = await solvePow(challenge.prefix, challenge.bits);
+        this.powNonce = nonce;
+        this.captchaStatus = "idle";
+        return { pow_prefix: challenge.prefix, pow_nonce: nonce };
+      } catch (powErr) {
+        if (mode === "pow_only") {
+          throw powErr;
+        }
+        this.captchaStatus = "pow_fallback";
+        const downgraded = await this.#fallbackCaptcha(fallback);
+        if (downgraded) {
+          return downgraded;
+        }
+        if (this.showCaptchaModal) {
+          return null;
+        }
+        throw powErr;
+      }
+    }
+
+    if (mode === "rucaptcha") {
+      await this.#openRuCaptcha();
+      return null;
+    }
+
+    if (mode === "discourse_captcha") {
+      if (this.#discourseCaptchaAvailable()) {
+        this.captchaStatus = "discourse_captcha";
+        return { captcha: "discourse" };
+      }
+      throw new Error("discourse-captcha not enabled");
+    }
+
+    return {};
+  }
+
+  async #fallbackCaptcha(fallback) {
+    if (fallback === "none") {
+      return null;
+    }
+    if (fallback === "auto" || fallback === "discourse") {
+      if (this.#discourseCaptchaAvailable()) {
+        this.captchaStatus = "discourse_captcha";
+        return { captcha: "discourse" };
+      }
+    }
+    if (fallback === "auto" || fallback === "rucaptcha") {
+      await this.#openRuCaptcha();
+    }
+    return null;
+  }
+
+  async #openRuCaptcha() {
+    this.captchaChallenge = { image: `/rucaptcha?t=${Date.now()}` };
+    this.captchaStatus = "rucaptcha";
+    this.rucaptchaCode = "";
+    this.rucaptchaError = "";
+    this.showCaptchaModal = true;
+  }
+
+  async #postCode(data) {
+    const request = () =>
+      ajax("/singi-sms-login-api/code", {
+        type: "POST",
+        data,
+      });
+
+    const useDiscourseCaptcha = this.captchaStatus === "discourse_captcha";
+
+    if (useDiscourseCaptcha) {
+      return await applyBehaviorTransformer("request-login-code", request, {
+        context: "login",
+      });
+    }
+    return await request();
   }
 
   #startCountdown() {
@@ -264,11 +450,14 @@ export default class SingiSmsLoginForm extends Component {
                     "js.singi_sms_login.sign_in.resend_in"
                     seconds=this.countdown
                   }}
+                {{else if this.isSolvingPow}}
+                  {{i18n "js.singi_sms_login.captcha.pow_solving"}}
                 {{else}}
                   {{i18n "js.singi_sms_login.sign_in.send_code"}}
                 {{/if}}
               </DButton>
             </div>
+
           </form.Field>
         </div>
 
@@ -301,6 +490,54 @@ export default class SingiSmsLoginForm extends Component {
           </LinkTo>
         </div>
       {{/unless}}
+
+      {{#if this.showCaptchaModal}}
+        <DModal
+          @closeModal={{this.closeCaptchaModal}}
+          @title={{i18n "js.singi_sms_login.captcha.title"}}
+        >
+          <:body>
+            <p class="singi-sms-login-captcha__description">
+              {{i18n "js.singi_sms_login.captcha.description"}}
+            </p>
+            {{#if this.rucaptchaError}}
+              <div class="alert alert-error" role="alert">
+                {{this.rucaptchaError}}
+              </div>
+            {{/if}}
+            <div class="singi-sms-login-captcha">
+              <button
+                class="singi-sms-login-captcha__image-button"
+                type="button"
+                {{on "click" this.refreshRuCaptcha}}
+              >
+                <img
+                  alt={{i18n "js.singi_sms_login.captcha.image_alt"}}
+                  class="singi-sms-login-captcha__image"
+                  src={{this.captchaChallenge.image}}
+                />
+              </button>
+              <input
+                aria-label={{i18n "js.singi_sms_login.captcha.input_label"}}
+                class="singi-sms-login-captcha__input"
+                maxlength={{this.rucaptchaLength}}
+                type="text"
+                value={{this.rucaptchaCode}}
+                {{on "input" this.onRuCaptchaInput}}
+              />
+            </div>
+          </:body>
+          <:footer>
+            <DButton
+              class="btn-primary"
+              @action={{this.confirmRuCaptcha}}
+              @isLoading={{this.sending}}
+              @label="js.singi_sms_login.captcha.submit"
+            />
+            <DModalCancel @close={{this.closeCaptchaModal}} />
+          </:footer>
+        </DModal>
+      {{/if}}
     </section>
   </template>
 }

@@ -3,6 +3,7 @@
 SingiSmsLogin::Engine.routes.draw do
   post "/code" => "codes#create", :as => :code
   post "/verify" => "verifications#create", :as => :verify
+  get "/pow/challenge" => "pow#challenge", :as => :pow_challenge
 end
 
 Discourse::Application.routes.draw do

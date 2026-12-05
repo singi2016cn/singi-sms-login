@@ -18,6 +18,11 @@ en:
     singi_sms_login_allow_connect_existing_user: "Off (default) = phone can only sign up a new account or auto-match an existing virtual-email account. On = logged-in users can manually link a phone number to their current account via Preferences → Account → Associated Accounts. Keep this off to prevent phone-number hijacking."
     singi_sms_login_log_retention: "How long SMS delivery records stay in the database. These are shown in Admin → Plugins → Phone Login → Delivery Logs, and are used for troubleshooting, auditing, and stats."
     singi_sms_login_log_retention_days: "When {{setting:singi_sms_login_log_retention}} is set to custom, enter the exact number of days here (e.g. 90 for 3 months). Ignored for forever or fixed periods."
+    singi_sms_login_captcha_mode: "CAPTCHA protection mode for the SMS code endpoint. pow_auto (default) = Proof of Work challenge first, auto-degrades if unsupported or fails; pow_only = PoW only, reject all non-pow clients; rucaptcha = force the rucaptcha graphic captcha (gem is installed automatically by the plugin); discourse_captcha = force the discourse-captcha system plugin (hCaptcha/reCaptcha); none = no protection (NOT recommended)."
+    singi_sms_login_captcha_fallback: "When pow_auto mode is selected, which fallback to try after PoW failure. auto (default) = auto-detect whether discourse-captcha is enabled, otherwise use RuCaptcha if available; rucaptcha = always fall back to built-in graphic captcha; discourse = always fall back to discourse-captcha plugin; none = reject the request."
+    singi_sms_login_pow_bits: "PoW difficulty in bits. 18 (default) = ~0.5-2s on modern CPUs; 20+ can be noticeably slow on mobile; 12-14 is almost instant but weaker. Range 12-24."
+    singi_sms_login_pow_ttl_seconds: "How long a PoW challenge remains valid (seconds). After expiry the browser must fetch a new challenge. Default 300 (5 min). Must be long enough for slow-mobile PoW to complete."
+    singi_sms_login_rucaptcha_length: "Number of characters in the rucaptcha image. Range 3-7, default 5. Takes effect after a site restart."
 
   singi_sms_login:
     connect:
@@ -40,6 +45,12 @@ en:
     errors:
       provider_not_configured: "Phone login is not configured on this site."
       proof_invalid: "The phone verification session is invalid or expired."
+      pow_invalid: "Proof of Work verification failed. Please try again."
+      pow_expired: "PoW challenge expired. Please refresh and try again."
+      pow_replay: "PoW challenge already used. Please refresh and try again."
+      captcha_invalid: "CAPTCHA verification failed. Please try again."
+      rucaptcha_invalid: "Graphic CAPTCHA is incorrect. Please try again."
+      captcha_unavailable: "No CAPTCHA provider available. Please contact the site admin."
 
   js:
     singi_sms_login:

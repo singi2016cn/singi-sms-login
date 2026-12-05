@@ -18,7 +18,13 @@ import dFormatDate from "discourse/ui-kit/helpers/d-format-date";
 import { i18n } from "discourse-i18n";
 
 const ALL = "all";
-const STATUSES = ["success", "failed", "rate_limited", "invalid_phone"];
+const STATUSES = [
+  "success",
+  "failed",
+  "rate_limited",
+  "invalid_phone",
+  "captcha_failed",
+];
 const PROVIDERS = ["aliyun", "tencent", "test"];
 const PAGE_SIZE = 50;
 const MAX_SEARCH_LENGTH = 30;
