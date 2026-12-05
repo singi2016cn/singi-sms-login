@@ -140,15 +140,21 @@ SemVer: `vX.Y.Z` on tags matching `v*.`
 1. 检查当前分支：`git branch --show-current`。如果是 `main`，进入下一步；否则直接在当前 feature 分支上继续。
 2. 确定下一个版本号：取已存在的 `feature-v*` 分支中最高的 `vX.Y.Z`，patch +1（例如最高是 `feature-v1.1.1`，新分支就是 `feature-v1.1.2`）。如果已有 tag 比任何 feature 分支都新，则从最新 tag 开始 bump。
 3. 从 `main` 创建分支：`git checkout -b feature-vX.Y.Z`。
-4. 在这个分支上完成全部改动，跑通 lint + 测试。
-5. 合并回 `main`：`git checkout main && git merge --no-ff feature-vX.Y.Z -m "merge: feature-vX.Y.Z"`。
+4. 在这个分支上完成全部改动，跑通 lint + 测试，提交。
+5. 合并回 `main` 并打 tag、删分支：
+   ```bash
+   git checkout main
+   git merge --no-ff feature-vX.Y.Z -m "merge: feature-vX.Y.Z"
+   git tag vX.Y.Z
+   git branch -d feature-vX.Y.Z
+   ```
 6. 继续下一个任务时回到步骤 1。
 
 ### 版本号决策
 
 - 不确定 bump 哪个时，默认 patch（Z+1）。
 - 只有在实现了一个独立、可感知的新功能时才 bump minor（Y+1）。
-- 发正式 release 才打 tag；feature 分支合并到 main 不自动打 tag。
+- 每个 feature 分支合并到 main 后立即打 tag，保持 tag 与 feature 分支一一对应。
 
 Lint + test before merge:
 
