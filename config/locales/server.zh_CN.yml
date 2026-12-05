@@ -18,6 +18,11 @@ zh_CN:
     singi_sms_login_allow_connect_existing_user: "关闭（默认）= 只能用手机号注册新账号，或匹配已有虚拟邮箱自动关联。开启 = 已登录用户可以在「个人偏好设置 → 账户 → 关联账户」页面手动绑定手机号到当前账号。建议保持关闭，防止手机号被他人冒用接管账号。"
     singi_sms_login_log_retention: "短信发送记录在数据库中保留多久。这些记录可以在管理后台 → 插件 → Phone Login → 发送记录 页面查看。用于排查发送失败、审计、统计。"
     singi_sms_login_log_retention_days: "当 {{setting:singi_sms_login_log_retention}} 选了 custom 时，这里填具体保留天数。例如填 90 就是保留 90 天。选永久或其他固定时长时此项被忽略。"
+    singi_sms_login_captcha_mode: "验证码保护模式。pow_auto（默认）= 优先 PoW 工作量证明，不可用时自动降级；pow_only = 仅 PoW，非 PoW 客户端直接拒绝；rucaptcha = 强制使用 rucaptcha 图形验证码（gem 由插件自动安装）；discourse_captcha = 强制使用 discourse-captcha 官方系统插件（hCaptcha/reCaptcha）；none = 不启用（不推荐）。"
+    singi_sms_login_captcha_fallback: "pow_auto 模式下 PoW 失败后的降级策略。auto（默认）= 自动检测 discourse-captcha 是否启用，否则使用 RuCaptcha；rucaptcha = 总是降级到内建图形验证码；discourse = 总是降级到 discourse-captcha 插件；none = 直接拒绝请求。"
+    singi_sms_login_pow_bits: "PoW 难度位数。18（默认）= 现代 CPU 约 0.5-2 秒；20+ 在移动端可能较慢；12-14 几乎瞬间但安全性稍弱。范围 12-24。"
+    singi_sms_login_pow_ttl_seconds: "PoW 挑战的有效时长（秒）。过期后浏览器需重新获取。默认 300（5 分钟），要足够移动端慢设备完成求解。"
+    singi_sms_login_rucaptcha_length: "rucaptcha 图片中的字符数量，范围 3-7，默认 5。修改后需要重启站点生效。"
 
   singi_sms_login:
     connect:
@@ -40,6 +45,12 @@ zh_CN:
     errors:
       provider_not_configured: "本站尚未配置手机号登录。"
       proof_invalid: "手机号验证会话无效或已过期。"
+      pow_invalid: "PoW 工作量证明验证失败，请重试。"
+      pow_expired: "PoW 挑战已过期，请刷新后重试。"
+      pow_replay: "PoW 挑战已使用过，请刷新后重试。"
+      captcha_invalid: "验证码校验失败，请重试。"
+      rucaptcha_invalid: "图形验证码不正确，请重试。"
+      captcha_unavailable: "当前没有可用的验证码服务，请联系管理员。"
 
   js:
     singi_sms_login:

@@ -1,4 +1,11 @@
-import { click, fillIn, render, settled, waitFor, waitUntil } from "@ember/test-helpers";
+import {
+  click,
+  fillIn,
+  render,
+  settled,
+  waitFor,
+  waitUntil,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
 import DiscourseURL from "discourse/lib/url";
@@ -14,6 +21,7 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
 
   hooks.beforeEach(function () {
     this.siteSettings.singi_sms_login_resend_seconds = 5;
+    this.siteSettings.singi_sms_login_captcha_mode = "none";
     this.siteSettings.discourse_captcha_enabled = false;
   });
 
@@ -147,7 +155,9 @@ module("Singi Sms Login | Component | SingiSmsLoginForm", function (hooks) {
     await fillIn("input[name='phone']", "13800138000");
     await click(".singi-sms-login-form__send");
 
-    await waitFor(".singi-sms-login-form__send:not([disabled])", { timeout: 20000 });
+    await waitFor(".singi-sms-login-form__send:not([disabled])", {
+      timeout: 20000,
+    });
 
     assert
       .dom(".singi-sms-login-form__send")

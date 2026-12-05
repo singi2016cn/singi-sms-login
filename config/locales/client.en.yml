@@ -38,6 +38,7 @@ en:
             failed: "Failed"
             rate_limited: "Rate limited"
             invalid_phone: "Invalid phone"
+            captcha_failed: "Captcha failed"
           providers:
             aliyun: "Aliyun"
             tencent: "Tencent Cloud"
@@ -69,10 +70,20 @@ en:
         description: "Enter your phone number to bind it to your account."
         submit: "Bind phone"
         already_bound: "This phone number (%{phone}) is already bound to another account."
+      captcha:
+        title: "Security check"
+        description: "Enter the characters shown in the image to send the code."
+        pow_solving: "Verifying..."
+        image_alt: "Click to refresh the captcha image"
+        input_label: "Captcha"
+        submit: "Submit"
+        invalid_format: "Please enter the captcha."
       errors:
         invalid_phone: "Enter a valid phone number."
         rate_limited: "Too many requests. Try again in %{seconds} seconds."
         invalid_code: "The verification code is incorrect or expired."
+        pow_failed: "Security check failed. Please try again."
+        captcha_failed: "CAPTCHA verification failed."
         generic: "Something went wrong. Please try again."
 
     login:

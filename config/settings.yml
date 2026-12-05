@@ -112,3 +112,47 @@ singi_sms_login:
     default: ""
     client: true
     area: "singi_sms_login"
+
+  singi_sms_login_captcha_mode:
+    default: "pow_auto"
+    type: enum
+    choices:
+      - pow_auto
+      - pow_only
+      - rucaptcha
+      - discourse_captcha
+      - none
+    client: true
+    area: "singi_sms_login"
+
+  singi_sms_login_captcha_fallback:
+    default: "auto"
+    type: enum
+    choices:
+      - auto
+      - rucaptcha
+      - discourse
+      - none
+    client: true
+    area: "singi_sms_login"
+
+  singi_sms_login_pow_bits:
+    default: 18
+    min: 12
+    max: 24
+    client: true
+    area: "singi_sms_login"
+
+  singi_sms_login_pow_ttl_seconds:
+    default: 300
+    min: 60
+    max: 900
+    client: false
+    area: "singi_sms_login"
+
+  singi_sms_login_rucaptcha_length:
+    default: 5
+    min: 3
+    max: 7
+    client: true
+    area: "singi_sms_login"

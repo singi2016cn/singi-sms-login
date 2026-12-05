@@ -189,3 +189,59 @@
     font-size: var(--font-down-1);
   }
 }
+
+.singi-sms-login-captcha {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: 1rem;
+
+  &__description {
+    margin: 0 0 1rem;
+    color: var(--primary-medium);
+  }
+
+  &__image-button {
+    flex: 0 0 auto;
+    padding: 0;
+    border: 1px solid var(--primary-low-mid);
+    border-radius: var(--d-input-border-radius);
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+  }
+
+  &__image {
+    display: block;
+    height: 2.75rem;
+    width: auto;
+  }
+
+  &__input {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--primary-low-mid);
+    border-radius: var(--d-input-border-radius);
+    background-color: var(--secondary);
+    color: var(--primary);
+    font-size: var(--font-up-1);
+    letter-spacing: 0.15em;
+    line-height: normal;
+
+    &:focus {
+      border-color: var(--tertiary);
+      outline: none;
+      box-shadow: 0 0 0 2px rgb(var(--tertiary-rgb), 0.25);
+    }
+  }
+}
+
+.singi-sms-login-captcha {
+  .singi-sms-login-captcha__input {
+    margin-bottom: 0;
+  }
+}

@@ -1,2 +1,6 @@
 inherit_gem:
   rubocop-discourse: stree-compat.yml
+
+# bin/lint expands the plugin directory and also inspects the auto-installed gem sources.
+Style/FrozenStringLiteralComment:
+  Enabled: false

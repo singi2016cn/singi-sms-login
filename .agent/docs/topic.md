@@ -73,6 +73,10 @@ Discourse 要求每个账号都有邮箱地址。本插件根据规范化后的�
 | `singi_sms_login_enable_delivery_logging` | 是否记录短信发送日志（关闭时不写数据库），默认关闭 |
 | `singi_sms_login_log_retention` | 发送记录保留策略：永久、1/3/6 个月、1 年或自定义 |
 | `singi_sms_login_log_retention_days` | 自定义保留天数（当策略为 custom 时） |
+| `singi_sms_login_captcha_mode` | 发码人机验证模式：`pow_auto`（默认）、`pow_only`、`rucaptcha`、`discourse_captcha`、`none` |
+| `singi_sms_login_captcha_fallback` | PoW 失败后的降级策略：`auto`、`rucaptcha`、`discourse`、`none` |
+| `singi_sms_login_pow_bits` / `singi_sms_login_pow_ttl_seconds` | PoW 难度（12–24，默认 18）与挑战有效期（默认 300 秒） |
+| `singi_sms_login_rucaptcha_length` | rucaptcha 图片字符数（3–7，默认 5；gem 由插件自动安装） |
 | `singi_sms_login_button_title` | 登录按钮显示的文字 |
 
 API 密钥均标记为 secret，不会下发到浏览器。
@@ -129,6 +133,14 @@ singi_sms_login_provider: test
 ```bash
 tail -f log/development.log | grep "SingiSmsLogin test code"
 ```
+
+### v1.2.0：发码人机验证
+
+**默认无感的 PoW** — 点击「发送验证码」时，浏览器本地计算一次工作量证明（SHA-256 前导零），服务端校验后一次性消费挑战。正常用户在后台看不到任何额外步骤，发送按钮会短暂显示“Verifying...”。PoW 失败时按管理员配置的策略自动降级到站点已有的验证码插件，也可以设为 `pow_only` 严格拒绝非 PoW 客户端。
+
+**与现有验证码生态集成** — `discourse_captcha` 模式复用 Discourse 官方 discourse-captcha 插件的 hCaptcha / reCAPTCHA v2/v3 校验链：前端触发原有 behavior transformer，服务端读取 `server_session` 中的 token 并完成 siteverify（含 v3 的 action/score 校验）。`rucaptcha` 模式由插件自动安装 rucaptcha gem，并调用其 controller helper 校验图形验证码。任何未配置或校验失败的情况都会拒绝发码，不会放行。
+
+**审计** — 验证失败会写入一条 `captcha_failed` 发送记录，管理员仍可在发送记录页按 IP / 手机号排查。
 
 ### 反馈
 

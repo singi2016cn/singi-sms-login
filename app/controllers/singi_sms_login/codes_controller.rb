@@ -8,6 +8,7 @@ module SingiSmsLogin
     skip_before_action :check_xhr
 
     before_action :ensure_enabled
+    before_action :verify_captcha
 
     def create
       return render(json: success_json) if params[:honeypot].present?
@@ -68,6 +69,18 @@ module SingiSmsLogin
         country_code: country_code,
         code: code,
       )
+    end
+
+    def verify_captcha
+      result = CaptchaHelper.verify(params, server_session: server_session, controller: self)
+      return if result.pass?
+
+      log_delivery(
+        phone: params[:phone].to_s,
+        status: "captcha_failed",
+        country_code: params[:country_code],
+      )
+      render_json_error(result.message, status: 422)
     end
 
     def ensure_enabled

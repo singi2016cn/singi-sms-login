@@ -10,6 +10,7 @@ RSpec.describe SingiSmsLogin::CodesController do
     SiteSetting.singi_sms_login_enabled = true
     SiteSetting.singi_sms_login_log_retention = "forever"
     SiteSetting.singi_sms_login_enable_delivery_logging = true
+    SiteSetting.singi_sms_login_captcha_mode = "none"
     allow(SingiSmsLogin::SmsSender).to receive(:call).and_return(true)
   end
 
@@ -32,6 +33,42 @@ RSpec.describe SingiSmsLogin::CodesController do
       get "/singi-sms-login"
 
       expect(response.status).to eq(404)
+    end
+  end
+
+  describe "GET /rucaptcha" do
+    it "serves the rucaptcha gem image" do
+      get "/rucaptcha"
+
+      expect(response.status).to eq(200)
+      expect(response.media_type).to eq("image/jpeg")
+    end
+  end
+
+  describe "rucaptcha mode" do
+    before { SiteSetting.singi_sms_login_captcha_mode = "rucaptcha" }
+
+    it "rejects a code request without an answer" do
+      post "/singi-sms-login-api/code", params: { country_code: "86", phone: "13800138000" }
+
+      expect(response.status).to eq(422)
+      expect(SingiSmsLoginDelivery.last.status).to eq("captcha_failed")
+    end
+
+    it "sends the code when the gem verifies the answer" do
+      allow_any_instance_of(SingiSmsLogin::CodesController).to receive(
+        :verify_rucaptcha?,
+      ).and_return(true)
+
+      post "/singi-sms-login-api/code",
+           params: {
+             country_code: "86",
+             phone: "13800138000",
+             rucaptcha_code: "1234",
+           }
+
+      expect(response.status).to eq(200)
+      expect(SingiSmsLoginDelivery.last.status).to eq("success")
     end
   end
 
