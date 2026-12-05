@@ -3,7 +3,7 @@
 # name: singi-sms-login
 # about: 手机号短信验证码登录插件
 # meta_topic_id: 418719
-# version: 1.2.0
+# version: 1.2.2
 # authors: singi
 # url: https://github.com/singi2016cn/singi-sms-login
 # required_version: 3.5.0

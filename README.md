@@ -2,7 +2,7 @@
 
 Phone number and SMS verification code login for Discourse.
 
-Version: `1.1.0`  
+Version: `1.2.2`  
 Requires Discourse: `3.5.0+`  
 Repository: <https://github.com/singi2016cn/singi-sms-login>  
 Community topic: <https://meta.discourse.org/t/418719>  
@@ -15,14 +15,14 @@ This plugin adds a regular authentication provider that lets users register and 
 - Phone number + SMS code registration and login.
 - Standard provider button, like GitHub or Google.
 - Two-row FormKit/ui-kit login form with country-code selector, phone input, code input, and send button.
-- Uses Discourse's built-in captcha when the captcha plugin is available.
+- Configurable CAPTCHA on the send-code endpoint: invisible Proof of Work by default, with automatic fallback to the `discourse-captcha` plugin or the bundled RuCaptcha image challenge.
 - Supports `+86`, `+852`, and `+853` numbers, with an extensible country registry.
 - Supports Aliyun SMS and Tencent Cloud SMS.
 - Virtual email addresses on the reserved `.invalid` TLD, so Discourse does not try to deliver mail to them.
 - Users can add and verify a real email address later from their account settings.
 - Existing Discourse gates still apply: invitations, approval, second factor authentication, IP bans, and DiscourseConnect.
 - HMAC-hashed verification codes, single-use consumption, attempt limits, and rate limits.
-- Admin-only delivery logs with search, infinite scroll, CSV export, and one-click clear-all.
+- Optional delivery logs with search, infinite scroll, CSV export, and one-click clear-all. Off by default.
 - Configurable log retention: forever, 1 month, 3 months, 6 months, 1 year, or custom days.
 - No changes to Discourse core code.
 
@@ -91,8 +91,14 @@ All settings are under **Admin → Settings → Login → Phone Login**.
 | `singi_sms_login_resend_seconds` | Resend cooldown in seconds. Default: `60`. |
 | `singi_sms_login_max_attempts` | Failed attempts before a code is discarded. Default: `5`. |
 | `singi_sms_login_allow_connect_existing_user` | Allow logged-in users to connect a phone number to an existing account. Keep disabled to prevent account takeover. |
+| `singi_sms_login_enable_delivery_logging` | Write a delivery record for every code request. Off by default. Records contain full phone numbers and IP addresses. |
 | `singi_sms_login_log_retention` | Log retention period: `forever`, `one_month`, `three_months`, `six_months`, `one_year`, or `custom`. |
 | `singi_sms_login_log_retention_days` | Custom retention period in days when `singi_sms_login_log_retention` is `custom`. |
+| `singi_sms_login_captcha_mode` | CAPTCHA mode for the send-code endpoint: `pow_auto` (default), `pow_only`, `rucaptcha`, `discourse_captcha`, or `none`. |
+| `singi_sms_login_captcha_fallback` | Fallback after a PoW failure in `pow_auto` mode: `auto`, `rucaptcha`, `discourse`, or `none`. |
+| `singi_sms_login_pow_bits` | PoW difficulty in bits, `12`–`24`. Default: `18`. |
+| `singi_sms_login_pow_ttl_seconds` | How long a PoW challenge stays valid, in seconds. Default: `300`. |
+| `singi_sms_login_rucaptcha_length` | Character count in the RuCaptcha image, `3`–`7`. Default: `5`. Takes effect after a restart. |
 
 API credentials are marked as secrets and are not sent to the browser.
 
@@ -100,17 +106,19 @@ API credentials are marked as secrets and are not sent to the browser.
 
 - Use a real SMS signature and template approved by your SMS provider.
 - To test the full registration and login flow locally, set `singi_sms_login_provider` to `test`. The code is written to the Rails log and no SMS is sent.
-- Codes are stored as HMAC hashes, never as plaintext.
+- Verification codes are stored as HMAC hashes in `SingiSmsLoginCode`, never as plaintext.
+- If `singi_sms_login_enable_delivery_logging` is enabled, each delivery record also stores the plaintext code so admins can troubleshoot a specific request. Leave the setting off if that is not acceptable for your privacy policy.
 - Codes expire after `singi_sms_login_code_ttl_minutes`.
 - Codes are consumed once after a successful verification.
 - Rate limits apply per phone number, per IP, and globally to prevent abuse and unexpected SMS costs.
+- The send-code endpoint is protected by CAPTCHA. The default `pow_auto` mode solves an invisible Proof of Work challenge in the browser and only falls back to a visible image challenge when PoW is unavailable or fails.
 - By default, users cannot take over an existing account just by entering its phone number.
 - If your site uses `allowed_email_domains`, add `sms.invalid` to the allowlist.
 - Disabling the plugin removes the login button and plugin routes. Existing associated accounts are preserved.
 
 ## Delivery logs
 
-Admins can open **Admin → Plugins → Phone Login → Delivery logs** to search verification-code delivery attempts.
+Delivery logging is off by default. Enable `singi_sms_login_enable_delivery_logging` first, then admins can open **Admin → Plugins → Phone Login → Delivery logs** to search verification-code delivery attempts.
 
 The log page supports:
 
@@ -146,12 +154,11 @@ pnpm playwright-install
 bin/rspec plugins/singi-sms-login/spec/system
 ```
 
-Implementation plan, test documentation, and the community post draft are under `.agent/docs/`:
+Implementation plans are versioned, one file per release tag, plus the community post draft:
 
 ```text
-.agent/docs/plans/sms-login-plugin.md
-.agent/docs/tests/sms-login-plugin.md
-.agent/docs/topics/sms-login-plugin.md
+.agent/docs/plans/sms-login-plugin-vX.Y.Z.md
+.agent/docs/topic.md
 ```
 
 ## Release process
