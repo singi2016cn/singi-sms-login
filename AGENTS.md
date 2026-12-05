@@ -133,7 +133,22 @@ SemVer: `vX.Y.Z` on tags matching `v*.`
 | Minor (new provider, new admin UI) | `v1.2.0` |
 | Major (breaking API, OmniAuth rename) | `v2.0.0` |
 
-Branch naming: `feature-vX.Y.Z`. Example: `feature-v1.1.1` for a test-only patch release.
+## 分支工作流（必须遵守）
+
+**永远不要直接在 `main` 上提交。** 开始任何功能/修复/文档改动前：
+
+1. 检查当前分支：`git branch --show-current`。如果是 `main`，进入下一步；否则直接在当前 feature 分支上继续。
+2. 确定下一个版本号：取已存在的 `feature-v*` 分支中最高的 `vX.Y.Z`，patch +1（例如最高是 `feature-v1.1.1`，新分支就是 `feature-v1.1.2`）。如果已有 tag 比任何 feature 分支都新，则从最新 tag 开始 bump。
+3. 从 `main` 创建分支：`git checkout -b feature-vX.Y.Z`。
+4. 在这个分支上完成全部改动，跑通 lint + 测试。
+5. 合并回 `main`：`git checkout main && git merge --no-ff feature-vX.Y.Z -m "merge: feature-vX.Y.Z"`。
+6. 继续下一个任务时回到步骤 1。
+
+### 版本号决策
+
+- 不确定 bump 哪个时，默认 patch（Z+1）。
+- 只有在实现了一个独立、可感知的新功能时才 bump minor（Y+1）。
+- 发正式 release 才打 tag；feature 分支合并到 main 不自动打 tag。
 
 Lint + test before merge:
 
@@ -143,3 +158,11 @@ bin/lint plugins/singi-sms-login
 bin/rspec plugins/singi-sms-login/spec
 bin/qunit plugins/singi-sms-login/test
 ```
+
+## Plans 文档（版本化留存）
+
+`.agent/docs/plans/` 下的实施计划按 Git 版本命名留存，不使用单独的 `sms-login-plugin.md`。
+
+命名规则：`sms-login-plugin-vX.Y.Z.md`，对应每个 `v*` tag。若连续多个 tag 的 plans 内容相同，合并为 `vX.Y.Z–vX.Y.W.md` 并在标题中注明共用。当前开发中（未打 tag）的版本用 `sms-login-plugin-vX.Y.Z-dev.md`。
+
+发布新版本时，将当前 dev 文件重命名为正式 tag 号，并把内容更新为该版本发布时的最终状态。
