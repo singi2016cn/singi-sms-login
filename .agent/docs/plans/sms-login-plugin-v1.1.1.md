@@ -1,6 +1,6 @@
-# singi-sms-login 实施计划 v1.1.1-dev
+# singi-sms-login 实施计划 v1.1.1
 
-- Git tag：HEAD（未打 tag）
+- Git tag：v1.1.1
 - 包含：M1-M6 核心功能 + v1.1.0 发送记录 + v1.1.1 测试完善
 - 日期：2026-12-05
 - 插件目录：`plugins/singi-sms-login`
